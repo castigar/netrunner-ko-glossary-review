@@ -54,6 +54,9 @@
   dialog { border: 1px solid var(--line); border-radius: 12px; max-width: 720px; width: 92vw; padding: 20px; }
   dialog textarea { width: 100%; height: 220px; font: 12px/1.5 ui-monospace,monospace; margin: 10px 0; }
   dialog pre { background: #f3f4f6; border-radius: 8px; padding: 10px; font-size: 12.5px; white-space: pre-wrap; }
+  .stale { background: var(--warnbg); border: 1px solid var(--warn); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 13px; }
+  .stale a { margin-right: 8px; }
+  .stalebox { background: var(--warnbg); border: 1px solid var(--warn); border-radius: 8px; padding: 8px 12px; margin-top: 8px; font-size: 13px; }
   .hidden { display: none !important; }
   footer { color: var(--muted); font-size: 12px; margin-top: 24px; }
   .sidebar { flex: 0 0 240px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto;
@@ -97,6 +100,7 @@
     <button class="chip" data-f="accepted">승인만</button>
     <button class="chip" data-f="rejected">미승인만</button>
   </div>
+  <div class="stale hidden" id="stale"></div>
   <div class="summary" id="summary"></div>
   <div class="batch">
     <button id="batchAccept">보이는 카드 모두 승인</button>
@@ -127,28 +131,37 @@
     <button id="closeDlg" style="margin-left:auto">닫기</button>
   </div>
 </dialog>
-<script id="data" type="application/json">{"version": 1, "fingerprint": "0adf9ee6616e", "generated_at": "2026-09-14 16:47 UTC", "pack": "system_core_2019", "staged_generated_at": "2026-09-14T16:26:32.746Z", "report_id": "system_core_2019-draft-1", "entries": [{"id": "abagnale", "title_en": "Abagnale", "title_ko": "애버그네일", "text_en": "Interface → <strong>1[credit]:</strong> Break 1 <strong>code gate</strong> subroutine.\n<strong>2[credit]:</strong> +2 strength.\n[trash]<strong>:</strong> Bypass the <strong>code gate</strong> you are encountering.", "text_ko": "인터페이스 → <strong>1[credit]:</strong> <strong>코드 게이트</strong> 서브루틴 1개를 깬다.\n<strong>2[credit]:</strong> +2 힘.\n[trash]<strong>:</strong> 현재 조우 중인 <strong>코드 게이트</strong>를 우회한다.", "faces": []}, {"id": "hortum", "title_en": "Hortum", "title_ko": "호르툼", "text_en": "You can advance this ice. If there are 3 or more hosted advancement counters, the Runner cannot break subroutines on this ice using <strong>AI</strong> programs.\n[subroutine] Gain 1[credit]. If there are 3 or more hosted advancement counters, instead gain 4[credit].\n[subroutine] End the run. If there are 3 or more hosted advancement counters, instead search R&D for up to 2 cards. Add those cards to HQ, then end the run.", "text_ko": "호르툼은 발전될 수 있다. 호스트된 발전 카운터가 3개 이상이라면, 러너는 <strong>AI</strong> 프로그램을 사용하여 호르툼의 서브루틴을 깰 수 없다.\n[subroutine] 1[credit]을 얻는다. 호스트된 발전 카운터가 3개 이상이라면, 대신 4[credit]을 얻는다.\n[subroutine] 런을 종료한다. 호스트된 발전 카운터가 3개 이상이라면, 대신 연구개발부(R&D)에서 카드를 최대 2장까지 검색한다. 그 카드들을 본부(HQ)에 추가한 뒤, 런을 종료한다.", "faces": []}, {"id": "marilyn_campaign", "title_en": "Marilyn Campaign", "title_ko": "마릴린 캠페인", "text_en": "When you rez this asset, load 8[credit] onto it. When it is empty, trash it.\nWhen your turn begins, take 2[credit] from this asset.\n[interrupt] → When this asset would be trashed, you may shuffle it into R&D instead of adding it to Archives. <em>(It is still considered trashed.)</em>", "text_ko": "마릴린 캠페인을 레즈할 때, 이 카드 위에 8[credit]을 올려놓는다. 비게 되면 폐기한다.\n당신의 차례가 시작될 때, 마릴린 캠페인에서 2[credit]을 가져간다.\n[interrupt] → 마릴린 캠페인이 폐기되려 할 때, 기록보관소에 추가하는 대신 연구개발부(R&D)에 섞어 넣을 수 있다. <em>(여전히 폐기된 것으로 취급된다.)</em>", "faces": []}, {"id": "demara", "title_en": "Demara", "title_ko": "데마라", "text_en": "Interface → <strong>2[credit]:</strong> Break up to 2 <strong>barrier</strong> subroutines.\n<strong>2[credit]:</strong> +3 strength.\n<strong>[trash]:</strong> Bypass the <strong>barrier</strong> you are encountering.", "text_ko": "인터페이스 → <strong>2[credit]:</strong> <strong>방벽</strong> 서브루틴을 최대 2개까지 깬다.\n<strong>2[credit]:</strong> +3 힘.\n<strong>[trash]:</strong> 대치 중인 <strong>방벽</strong>을 우회한다.", "faces": []}, {"id": "ipo", "title_en": "IPO", "title_ko": "IPO", "text_en": "After you resolve this operation, end your action phase.\nGain 13[credit].", "text_ko": "이 오퍼레이션을 발휘한 후, 행동 단계를 종료한다.\n13[credit]을 얻는다.", "faces": []}, {"id": "mason_bellamy", "title_en": "Mason Bellamy", "title_ko": "메이슨 벨라미", "text_en": "Whenever an encounter with a piece of ice protecting this server ends, if the Runner broke at least 1 subroutine during that encounter, they lose [click].", "text_ko": "이 서버를 방어하는 아이스 하나와의 대치가 끝날 때마다, 그 대치 동안 러너가 서브루틴을 최소 1개 깼다면 러너는 [click]을 잃는다.", "faces": []}, {"id": "paper_trail", "title_en": "Paper Trail", "title_ko": "서류 추적", "text_en": "When you score Paper Trail, Trace[6]. If successful, trash all <strong>connection</strong> and <strong>job</strong> resources.", "text_ko": "서류 추적을 득점할 때, 추적[6]. 성공하면, <strong>연결</strong>과 <strong>직업</strong> 리소스를 모두 폐기한다.", "faces": []}, {"id": "paragon", "title_en": "Paragon", "title_ko": "파라곤", "text_en": "+1[mu]\nThe first time you make a successful run each turn, you may gain 1[credit] and look at the top card of your stack. If you do, you may add that card to the bottom of your stack.\nLimit 1 <strong>console</strong> per player.", "text_ko": "+1[mu]\n이번 차례에 처음으로 런을 성공할 때, 1[credit]을 얻고 스택의 맨 위 카드를 볼 수 있다. 그렇게 하면, 그 카드를 스택의 맨 아래에 놓을 수 있다.\n플레이어당 <strong>콘솔</strong> 1장으로 제한된다.", "faces": []}, {"id": "patchwork", "title_en": "Patchwork", "title_ko": "패치워크", "text_en": "+1[mu]\n[interrupt], once per turn → When you would play or install a card, you may trash 1 card from your grip. If you do, instead play or install that card paying 2[credit] less.\nLimit 1 <strong>console</strong> per player.", "text_ko": "+1[mu]\n[interrupt], 차례당 1회 → 카드를 플레이하거나 설치하려 할 때, 그립에서 카드 1장을 폐기할 수 있다. 그렇게 하면, 그 카드를 대신 2[credit]를 덜 지불하며 플레이하거나 설치한다.\n플레이어당 <strong>콘솔</strong> 1장으로 제한된다.", "faces": []}, {"id": "seidr_laboratories_destiny_defined", "title_en": "Seidr Laboratories: Destiny Defined", "title_ko": "세이드르 연구소: 운명을 정의합니다", "text_en": "The first time each turn the Runner loses or spends [click] during a run, you may add 1 card from Archives to the top of R&D.", "text_ko": "이번 차례에 처음으로 러너가 런 중에 [click]을 잃거나 지불할 때, 기록보관소에서 카드 1장을 연구개발부(R&D)의 맨 위에 놓을 수 있다.", "faces": []}, {"id": "spear_phishing", "title_en": "Spear Phishing", "title_ko": "스피어 피싱", "text_en": "Make a run. When you encounter the innermost piece of ice protecting that server, bypass it.", "text_ko": "런을 수행한다. 그 서버를 방어하는 가장 안쪽의 아이스와 대치할 때, 그 아이스를 우회한다.", "faces": []}, {"id": "successful_field_test", "title_en": "Successful Field Test", "title_ko": "성공적인 현장 테스트", "text_en": "When you score Successful Field Test, install any number of cards from HQ, ignoring all costs.", "text_ko": "성공적인 현장 테스트를 득점할 때, 모든 비용을 무시하고 본부(HQ)에서 원하는 만큼 카드를 설치한다.", "faces": []}], "card_hashes": {"abagnale": "991f8a7dc19a", "hortum": "d46f3bf07036", "marilyn_campaign": "30690d262169", "demara": "6d50d7b7ec67", "ipo": "60b1ccb91797", "mason_bellamy": "d8d069b94dc2", "paper_trail": "9843b1232909", "paragon": "1c9b29fb4fe0", "patchwork": "87edd8411c66", "seidr_laboratories_destiny_defined": "49ca1e24526a", "spear_phishing": "89ebd9cfb5cd", "successful_field_test": "82fa9d9ba75d"}, "pending_terms": []}</script>
+<script id="data" type="application/json">{"version": 1, "fingerprint": "0adf9ee6616e", "generated_at": "2026-11-26 23:01 UTC", "pack": "system_core_2019", "staged_generated_at": "2026-09-14T16:26:32.746Z", "report_id": "system_core_2019-draft-1", "entries": [{"id": "abagnale", "title_en": "Abagnale", "title_ko": "애버그네일", "text_en": "Interface → <strong>1[credit]:</strong> Break 1 <strong>code gate</strong> subroutine.\n<strong>2[credit]:</strong> +2 strength.\n[trash]<strong>:</strong> Bypass the <strong>code gate</strong> you are encountering.", "text_ko": "인터페이스 → <strong>1[credit]:</strong> <strong>코드 게이트</strong> 서브루틴 1개를 깬다.\n<strong>2[credit]:</strong> +2 힘.\n[trash]<strong>:</strong> 현재 조우 중인 <strong>코드 게이트</strong>를 우회한다.", "faces": []}, {"id": "hortum", "title_en": "Hortum", "title_ko": "호르툼", "text_en": "You can advance this ice. If there are 3 or more hosted advancement counters, the Runner cannot break subroutines on this ice using <strong>AI</strong> programs.\n[subroutine] Gain 1[credit]. If there are 3 or more hosted advancement counters, instead gain 4[credit].\n[subroutine] End the run. If there are 3 or more hosted advancement counters, instead search R&D for up to 2 cards. Add those cards to HQ, then end the run.", "text_ko": "호르툼은 발전될 수 있다. 호스트된 발전 카운터가 3개 이상이라면, 러너는 <strong>AI</strong> 프로그램을 사용하여 호르툼의 서브루틴을 깰 수 없다.\n[subroutine] 1[credit]을 얻는다. 호스트된 발전 카운터가 3개 이상이라면, 대신 4[credit]을 얻는다.\n[subroutine] 런을 종료한다. 호스트된 발전 카운터가 3개 이상이라면, 대신 연구개발부(R&D)에서 카드를 최대 2장까지 검색한다. 그 카드들을 본부(HQ)에 추가한 뒤, 런을 종료한다.", "faces": []}, {"id": "marilyn_campaign", "title_en": "Marilyn Campaign", "title_ko": "마릴린 캠페인", "text_en": "When you rez this asset, load 8[credit] onto it. When it is empty, trash it.\nWhen your turn begins, take 2[credit] from this asset.\n[interrupt] → When this asset would be trashed, you may shuffle it into R&D instead of adding it to Archives. <em>(It is still considered trashed.)</em>", "text_ko": "마릴린 캠페인을 레즈할 때, 이 카드 위에 8[credit]을 올려놓는다. 비게 되면 폐기한다.\n당신의 차례가 시작될 때, 마릴린 캠페인에서 2[credit]을 가져간다.\n[interrupt] → 마릴린 캠페인이 폐기되려 할 때, 기록보관소에 추가하는 대신 연구개발부(R&D)에 섞어 넣을 수 있다. <em>(여전히 폐기된 것으로 취급된다.)</em>", "faces": []}, {"id": "demara", "title_en": "Demara", "title_ko": "데마라", "text_en": "Interface → <strong>2[credit]:</strong> Break up to 2 <strong>barrier</strong> subroutines.\n<strong>2[credit]:</strong> +3 strength.\n<strong>[trash]:</strong> Bypass the <strong>barrier</strong> you are encountering.", "text_ko": "인터페이스 → <strong>2[credit]:</strong> <strong>방벽</strong> 서브루틴을 최대 2개까지 깬다.\n<strong>2[credit]:</strong> +3 힘.\n<strong>[trash]:</strong> 대치 중인 <strong>방벽</strong>을 우회한다.", "faces": []}, {"id": "ipo", "title_en": "IPO", "title_ko": "IPO", "text_en": "After you resolve this operation, end your action phase.\nGain 13[credit].", "text_ko": "이 오퍼레이션을 발휘한 후, 행동 단계를 종료한다.\n13[credit]을 얻는다.", "faces": []}, {"id": "mason_bellamy", "title_en": "Mason Bellamy", "title_ko": "메이슨 벨라미", "text_en": "Whenever an encounter with a piece of ice protecting this server ends, if the Runner broke at least 1 subroutine during that encounter, they lose [click].", "text_ko": "이 서버를 방어하는 아이스 하나와의 대치가 끝날 때마다, 그 대치 동안 러너가 서브루틴을 최소 1개 깼다면 러너는 [click]을 잃는다.", "faces": []}, {"id": "paper_trail", "title_en": "Paper Trail", "title_ko": "서류 추적", "text_en": "When you score Paper Trail, Trace[6]. If successful, trash all <strong>connection</strong> and <strong>job</strong> resources.", "text_ko": "서류 추적을 득점할 때, 추적[6]. 성공하면, <strong>연결</strong>과 <strong>직업</strong> 리소스를 모두 폐기한다.", "faces": []}, {"id": "paragon", "title_en": "Paragon", "title_ko": "파라곤", "text_en": "+1[mu]\nThe first time you make a successful run each turn, you may gain 1[credit] and look at the top card of your stack. If you do, you may add that card to the bottom of your stack.\nLimit 1 <strong>console</strong> per player.", "text_ko": "+1[mu]\n이번 차례에 처음으로 런을 성공할 때, 1[credit]을 얻고 스택의 맨 위 카드를 볼 수 있다. 그렇게 하면, 그 카드를 스택의 맨 아래에 놓을 수 있다.\n플레이어당 <strong>콘솔</strong> 1장으로 제한된다.", "faces": []}, {"id": "patchwork", "title_en": "Patchwork", "title_ko": "패치워크", "text_en": "+1[mu]\n[interrupt], once per turn → When you would play or install a card, you may trash 1 card from your grip. If you do, instead play or install that card paying 2[credit] less.\nLimit 1 <strong>console</strong> per player.", "text_ko": "+1[mu]\n[interrupt], 차례당 1회 → 카드를 플레이하거나 설치하려 할 때, 그립에서 카드 1장을 폐기할 수 있다. 그렇게 하면, 그 카드를 대신 2[credit]를 덜 지불하며 플레이하거나 설치한다.\n플레이어당 <strong>콘솔</strong> 1장으로 제한된다.", "faces": []}, {"id": "seidr_laboratories_destiny_defined", "title_en": "Seidr Laboratories: Destiny Defined", "title_ko": "세이드르 연구소: 운명을 정의합니다", "text_en": "The first time each turn the Runner loses or spends [click] during a run, you may add 1 card from Archives to the top of R&D.", "text_ko": "이번 차례에 처음으로 러너가 런 중에 [click]을 잃거나 지불할 때, 기록보관소에서 카드 1장을 연구개발부(R&D)의 맨 위에 놓을 수 있다.", "faces": []}, {"id": "spear_phishing", "title_en": "Spear Phishing", "title_ko": "스피어 피싱", "text_en": "Make a run. When you encounter the innermost piece of ice protecting that server, bypass it.", "text_ko": "런을 수행한다. 그 서버를 방어하는 가장 안쪽의 아이스와 대치할 때, 그 아이스를 우회한다.", "faces": []}, {"id": "successful_field_test", "title_en": "Successful Field Test", "title_ko": "성공적인 현장 테스트", "text_en": "When you score Successful Field Test, install any number of cards from HQ, ignoring all costs.", "text_ko": "성공적인 현장 테스트를 득점할 때, 모든 비용을 무시하고 본부(HQ)에서 원하는 만큼 카드를 설치한다.", "faces": []}], "card_hashes": {"abagnale": "991f8a7dc19a", "hortum": "d46f3bf07036", "marilyn_campaign": "30690d262169", "demara": "6d50d7b7ec67", "ipo": "60b1ccb91797", "mason_bellamy": "d8d069b94dc2", "paper_trail": "9843b1232909", "paragon": "1c9b29fb4fe0", "patchwork": "87edd8411c66", "seidr_laboratories_destiny_defined": "49ca1e24526a", "spear_phishing": "89ebd9cfb5cd", "successful_field_test": "82fa9d9ba75d"}, "pending_terms": []}</script>
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("data").textContent);
 const LS_KEY = "draft-review:" + DATA.pack;
 // Card-level invalidation: selections survive re-drafts of OTHER cards;
-// a card whose content hash changed has its selection dropped.
+// a card whose Draft hash changed becomes a Stale Decision, kept aside (never
+// dropped, never exported). Stale Decisions live under their own localStorage key.
 const storedHashes = (() => { try { return JSON.parse(localStorage.getItem(LS_KEY + ":hashes") || "{}"); } catch { return {}; } })();
 const $ = (s) => document.querySelector(s);
 
 let state = {};   // id -> {decision: "accept"|"reject", title?: string, text?: string}
 try { state = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { state = {}; }
+let stale = {};   // id -> the decision as the reviewer left it, plus draft_hash it was made against
+try { stale = JSON.parse(localStorage.getItem(LS_KEY + ":stale") || "{}"); } catch (e) { stale = {}; }
 for (const id of Object.keys(state)) {
-  if (storedHashes[id] && DATA.card_hashes[id] !== storedHashes[id]) delete state[id];
-  if (!DATA.card_hashes[id]) delete state[id]; // card removed from the draft
+  const changed = storedHashes[id] && DATA.card_hashes[id] !== storedHashes[id];
+  if (changed || !DATA.card_hashes[id]) { // changed Draft, or card removed from the draft
+    stale[id] = { ...state[id], draft_hash: storedHashes[id] };
+    delete state[id];
+  }
 }
 const save = () => {
+  for (const id of Object.keys(state)) delete stale[id]; // re-decided: no longer stale
   const hashes = {};
   for (const id of Object.keys(state)) hashes[id] = DATA.card_hashes[id];
   localStorage.setItem(LS_KEY, JSON.stringify(state));
   localStorage.setItem(LS_KEY + ":hashes", JSON.stringify(hashes));
+  localStorage.setItem(LS_KEY + ":stale", JSON.stringify(stale));
 };
+save();
 
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -194,6 +207,7 @@ function render() {
          <div class="col"><h3>초벌 (한국어)${st.title !== undefined || st.text !== undefined ? " · 수정됨" : ""}</h3>
            <div class="title">${escapeHtml(tKo)}</div><div class="text">${escapeHtml(xKo)}</div>${faces}</div>
        </div>
+       ${stale[e.id] ? `<div class="stalebox"><b>낡은 결정</b> — Draft가 바뀌어 이 결정은 내보내지 않습니다. 예전 결정: ${stale[e.id].decision === "accept" ? "승인" : "미승인"}<div class="title">${escapeHtml(stale[e.id].title !== undefined ? stale[e.id].title : "(수정 없음)")}</div><div class="text">${escapeHtml(stale[e.id].text !== undefined ? stale[e.id].text : "")}</div></div>` : ""}
        <div class="idline">${escapeHtml(e.id)}</div>
        <div class="actions">
          <button class="yes${dec === "accept" ? " on" : ""}">승인</button>
@@ -237,6 +251,13 @@ function render() {
   const acc = DATA.entries.filter((e) => decided(e.id) === "accept").length;
   const rej = DATA.entries.filter((e) => decided(e.id) === "reject").length;
   $("#summary").innerHTML = `<span>총 <b>${DATA.entries.length}</b>장</span><span>승인 <b>${acc}</b></span><span>미승인 <b>${rej}</b></span><span>미결정 <b>${DATA.entries.length - acc - rej}</b></span><span>표시 중 <b>${rows.length}</b>장</span>`;
+  const staleIds = Object.keys(stale);
+  const staleEl = $("#stale");
+  staleEl.classList.toggle("hidden", staleIds.length === 0);
+  staleEl.innerHTML = `<b>낡은 결정 ${staleIds.length}장</b> — ` + staleIds.map((id) =>
+    (DATA.card_hashes[id] ? `<a href="#card-${escapeHtml(id)}">${escapeHtml(id)}</a>` : `${escapeHtml(id)} (Draft에서 삭제됨)`) +
+    ` <button type="button" data-clear="${escapeHtml(id)}">비우기</button>`).join(" ") +
+    ` <button type="button" id="clearStale">낡은 결정 모두 비우기</button>`;
   $("#count").innerHTML = `승인 <b>${acc}</b> / ${DATA.entries.length}장`;
 }
 
@@ -249,20 +270,42 @@ document.querySelectorAll(".chip").forEach((b) => b.onclick = () => {
 $("#q").addEventListener("input", render);
 $("#batchAccept").onclick = () => { for (const e of visible()) state[e.id] = { ...(state[e.id] || {}), decision: "accept" }; save(); render(); };
 $("#batchReject").onclick = () => { for (const e of visible()) state[e.id] = { ...(state[e.id] || {}), decision: "reject" }; save(); render(); };
+// Clearing Stale Decisions is explicit and confirmed; current decisions are untouched.
+$("#stale").addEventListener("click", (ev) => {
+  const btn = ev.target.closest("button");
+  if (!btn) return;
+  const ids = btn.dataset.clear ? [btn.dataset.clear] : btn.id === "clearStale" ? Object.keys(stale) : [];
+  if (!ids.length || !confirm(`낡은 결정 ${ids.length}장을 비웁니다. 예전 수정문은 복구할 수 없습니다. 계속할까요?`)) return;
+  for (const id of ids) delete stale[id];
+  save(); render();
+});
 $("#clearAll").onclick = () => { state = {}; save(); render(); };
 
-$("#openExport").onclick = () => {
-  const decisions = {};
-  let acc = 0;
+// Decision Bundle (version 2): per-card decision + Reviewer Edits + the Draft
+// hash the decision was made against. Undecided cards get no entry. An edit
+// identical to the Draft counts as no edit.
+function buildBundle() {
+  const cards = {};
   for (const e of DATA.entries) {
-    if (decided(e.id) === "accept") { decisions[e.id] = "accept"; acc++; }
+    const st = state[e.id];
+    if (!st || (st.decision !== "accept" && st.decision !== "reject")) continue;
+    const entry = { decision: st.decision, draft_hash: DATA.card_hashes[e.id] };
+    const edits = {};
+    if (st.title !== undefined && st.title !== e.title_ko) edits.title = st.title;
+    if (st.text !== undefined && st.text !== e.text_ko) edits.text = st.text;
+    if (Object.keys(edits).length > 0) entry.edits = edits;
+    cards[e.id] = entry;
   }
-  const manifest = { version: 1, kind: "draft", generated_at: new Date().toISOString(), report_id: DATA.report_id, draft_decisions: decisions };
+  return { version: 2, kind: "draft", pack: DATA.pack, generated_at: new Date().toISOString(), cards };
+}
+$("#openExport").onclick = () => {
+  const bundle = buildBundle();
+  const acc = Object.values(bundle.cards).filter((c) => c.decision === "accept").length;
   $("#applyCmds").textContent =
     `node dist/cli.js promote-drafts --pack ${DATA.pack} --manifest accept/${DATA.pack}-draft-review.json --data-repo ~/workspace/netrunner-cards-json --dry-run\n` +
     `node dist/cli.js promote-drafts --pack ${DATA.pack} --manifest accept/${DATA.pack}-draft-review.json --apply --allow-dirty --data-repo ~/workspace/netrunner-cards-json   # 실제 반영 (${acc}장; data repo에 커밋 안 된 변경이 없으면 --allow-dirty 생략 가능)\n` +
     `node dist/cli.js mark-reviewed --cards ${DATA.entries.filter((e) => decided(e.id) === "accept").slice(0, 3).map((e) => e.id).join(",")},...   # 검토 완료 표시`;
-  $("#out").value = JSON.stringify(manifest, null, 2);
+  $("#out").value = JSON.stringify(bundle, null, 2);
   $("#dlg").showModal();
 };
 $("#download").onclick = () => {
@@ -300,14 +343,8 @@ async function decodeRaw(bytes) {
   ).text();
 }
 $("#copyUrl").onclick = async () => {
-  const payload = {
-    v: 1,
-    pack: DATA.pack,
-    fp: DATA.fingerprint,
-    rid: DATA.report_id,
-    s: state,
-    h: storedHashes,
-  };
+  // Same Decision Bundle as the file export; only the encoding differs.
+  const payload = buildBundle();
   const json = JSON.stringify(payload);
   const deflated = await deflateRaw(json);
   const frag = deflated
@@ -332,13 +369,8 @@ $("#copyUrl").onclick = async () => {
         ? await decodeRaw(b64urlDecode(body))
         : new TextDecoder().decode(b64urlDecode(body));
     const p = JSON.parse(json);
-    if (
-      p.v !== 1 ||
-      p.pack !== DATA.pack ||
-      p.fp !== DATA.fingerprint ||
-      p.rid !== DATA.report_id
-    ) {
-      alert("결정 URL이 이 페이지(팩/버전)와 일치하지 않습니다.");
+    if (p.version !== 2 || p.pack !== DATA.pack) {
+      alert("결정 URL이 이 페이지(팩/버전)와 일치하지 않거나 이전 형식입니다. 검수 페이지에서 다시 내보내세요.");
       return;
     }
     const existing = Object.keys(state).length;
@@ -348,9 +380,10 @@ $("#copyUrl").onclick = async () => {
     )
       return;
     state = {};
-    for (const [id, st] of Object.entries(p.s || {})) {
-      if (DATA.card_hashes[id] && p.h && p.h[id] === DATA.card_hashes[id])
-        state[id] = st;
+    for (const [id, c] of Object.entries(p.cards || {})) {
+      if (DATA.card_hashes[id] && c.draft_hash === DATA.card_hashes[id]) {
+        state[id] = { decision: c.decision, ...(c.edits || {}) };
+      }
     }
     try {
       history.replaceState(null, "", location.pathname + location.search);
