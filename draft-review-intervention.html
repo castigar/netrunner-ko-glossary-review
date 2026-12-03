@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초벌 번역 검토 — intervention</title>
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #ffffff; --ink: #1f2933; --muted: #6b7280;
+    --line: #e5e2dc; --accent: #2563eb; --ok: #16a34a; --okbg: #ecfdf3;
+    --no: #6b7280; --warn: #b45309; --warnbg: #fffbeb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; background: var(--bg); color: var(--ink); }
+  header { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 20px; }
+  h1 { font-size: 18px; margin: 0 0 2px; }
+  .meta { color: var(--muted); font-size: 12.5px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; position: sticky; top: 78px; z-index: 9;
+             background: var(--bg); padding: 8px 0; }
+  .toolbar input[type=search] { flex: 1 1 220px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; background: var(--card); }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .chip.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  label.toggle { font-size: 13px; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+  .summary { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .summary b { color: var(--ink); }
+  .batch { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+  .batch button, .exportbar button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+  .batch button:hover { border-color: var(--accent); }
+  .entry { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; scroll-margin-top: 140px; }
+  .entry.accept { border-color: var(--ok); background: var(--okbg); }
+  .entry.reject { opacity: .62; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .col h3 { font-size: 12px; margin: 0 0 6px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .title { font-weight: 700; font-size: 15.5px; margin-bottom: 6px; word-break: keep-all; overflow-wrap: anywhere; }
+  .text { white-space: pre-wrap; font-size: 14px; word-break: keep-all; overflow-wrap: anywhere; }
+  .face { border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 8px; }
+  .idline { font-size: 12px; color: var(--muted); margin-top: 6px; word-break: break-all; }
+  .actions { display: flex; gap: 6px; margin-top: 10px; }
+  .actions button { border-radius: 7px; padding: 5px 14px; font-size: 13px; cursor: pointer; border: 1px solid var(--line); background: #fff; }
+  .actions .yes.on { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .actions .no.on { background: #e5e7eb; color: #374151; border-color: #d1d5db; font-weight: 600; }
+  .editbtn { margin-left: auto; font-size: 12.5px; }
+  textarea.edit { width: 100%; min-height: 120px; font: 13px/1.5 ui-monospace,monospace; margin-top: 8px;
+                  border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .exportbar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--line);
+               padding: 10px 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; z-index: 10; }
+  .exportbar .count { font-size: 14px; }
+  .exportbar .count b { color: var(--ok); }
+  .exportbar button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+  dialog { border: 1px solid var(--line); border-radius: 12px; max-width: 720px; width: 92vw; padding: 20px; }
+  dialog textarea { width: 100%; height: 220px; font: 12px/1.5 ui-monospace,monospace; margin: 10px 0; }
+  dialog pre { background: #f3f4f6; border-radius: 8px; padding: 10px; font-size: 12.5px; white-space: pre-wrap; }
+  .stale { background: var(--warnbg); border: 1px solid var(--warn); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 13px; }
+  .stale a { margin-right: 8px; }
+  .stalebox { background: var(--warnbg); border: 1px solid var(--warn); border-radius: 8px; padding: 8px 12px; margin-top: 8px; font-size: 13px; }
+  .hints { margin-top: 8px; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; }
+  .hint { color: var(--warn); background: var(--warnbg); border-left: 3px solid var(--warn); border-radius: 4px; padding: 2px 8px; }
+  .hint.soft { color: var(--muted); background: #f3f4f6; border-left-color: #cbd5e1; }
+  .hint b { margin-right: 6px; }
+  .hint details { margin-top: 2px; color: var(--ink); }
+  .hint details summary { cursor: pointer; color: var(--accent); }
+  .hint .other { margin: 4px 0 2px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+  .hint .other .text { font-size: 12.5px; }
+  .hidden { display: none !important; }
+  @media (max-width: 700px) { header, .toolbar { position: static; } }  /* sticky header+toolbar would take 30-45% of a phone screen */
+  footer { color: var(--muted); font-size: 12px; margin-top: 24px; }
+  .sidebar { flex: 0 0 240px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto;
+             background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .sidebar h3 { font-size: 12px; margin: 2px 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .sidebar ul { list-style: none; margin: 0; padding: 0; }
+  .sidebar li.hub a { display: block; padding: 5px 8px; margin-bottom: 6px; border-radius: 6px; font-size: 13px;
+                      color: var(--accent); text-decoration: none; border: 1px solid var(--line); background: #f3f4f6; text-align: center; }
+  .sidebar li.hub a:hover { border-color: var(--accent); }
+  .sidebar li.hub a.current { background: #eef2ff; border-color: var(--accent); }
+  .sidebar a, .sidebar .nm { display: block; padding: 3px 8px; border-radius: 6px; text-decoration: none; color: var(--ink); font-size: 13px;
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar a:hover { background: #eef2f7; }
+  .sidebar a.linked { font-weight: 700; font-size: 13.5px; padding: 5px 8px; }
+  .sidebar a.current { background: #eef2ff; }
+  .sidebar li.cycle { margin-top: 10px; }
+  .sidebar li.cycle:first-of-type { margin-top: 2px; }
+  .sidebar li.cycle > .cnm { display: block; font-size: 11.5px; font-weight: 600; color: var(--accent);
+                             text-transform: uppercase; letter-spacing: .05em; padding: 0 8px 3px; }
+  .sidebar li.cycle:not(.has) > .cnm { color: var(--muted); font-weight: 400; }
+  .sidebar li.cycle > ul { list-style: none; margin: 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); }
+  .sidebar li.plain .nm { color: var(--muted); }
+  .layout { display: flex; align-items: flex-start; gap: 18px; max-width: 1280px; margin: 0 auto; padding: 20px 20px 100px; }  /* 100px: keeps the end of the page clear of the fixed export bar */
+  .skiplink { position: absolute; left: -9999px; top: 8px; z-index: 20; padding: 6px 12px; border-radius: 6px;
+              background: var(--card); color: var(--accent); border: 1px solid var(--accent); font-size: 13px; }
+  .skiplink:focus { left: 8px; }
+  .main:focus { outline: none; }
+  .layout > .main { flex: 1 1 auto; min-width: 0; }
+  @media (max-width: 860px) { .layout { flex-direction: column; } .sidebar { position: static; max-height: none; flex: 1 1 auto; width: 100%; order: 2; } }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>초벌 번역 검토 <span style="color:var(--muted);font-weight:400">— intervention 팩 draft → promote</span></h1>
+  <div class="meta" id="meta"></div>
+</header>
+<div class="layout">
+<a class="skiplink" href="#main">본문으로 건너뛰기</a><nav class="sidebar" aria-label="세트 목록"><h3>Sets</h3><ul><li class="hub"><a href="index.html">← 허브로</a></li><li class="hub"><a href="old-english-review.html">개정 전 영어 검토</a></li><li class="cycle has"><span class="cnm">Vantage Point</span><ul><li><a href="draft-review-vantage_point.html" class="linked">Vantage Point</a></li></ul></li><li class="cycle has"><span class="cnm">Elevation</span><ul><li><a href="draft-review-elevation.html" class="linked">Elevation</a></li></ul></li><li class="cycle has"><span class="cnm">Liberation</span><ul><li><a href="draft-review-rebellion_without_rehearsal.html" class="linked">Rebellion Without Rehearsal</a></li><li><a href="draft-review-the_automata_initiative.html" class="linked">The Automata Initiative</a></li></ul></li><li class="cycle has"><span class="cnm">Borealis</span><ul><li><a href="draft-review-parhelion.html" class="linked">Parhelion</a></li><li><a href="draft-review-midnight_sun.html" class="linked">Midnight Sun</a></li><li><a href="draft-review-midnight_sun_booster_pack.html" class="linked">Midnight Sun Booster Pack</a></li></ul></li><li class="cycle has"><span class="cnm">System Gateway</span><ul><li><a href="draft-review-system_gateway.html" class="linked">System Gateway</a></li></ul></li><li class="cycle has"><span class="cnm">System Update 2021</span><ul><li><a href="draft-review-system_update_2021.html" class="linked">System Update 2021</a></li></ul></li><li class="cycle "><span class="cnm">Salvaged Memories</span><ul><li class="plain"><span class="nm">Salvaged Memories</span></li></ul></li><li class="cycle has"><span class="cnm">Ashes</span><ul><li><a href="draft-review-uprising.html" class="linked">Uprising</a></li><li><a href="draft-review-uprising_booster_pack.html" class="linked">Uprising Booster Pack</a></li><li><a href="draft-review-downfall.html" class="linked">Downfall</a></li></ul></li><li class="cycle has"><span class="cnm">Magnum Opus Reprint</span><ul><li><a href="draft-review-magnum_opus_reprint.html" class="linked">Magnum Opus Reprint</a></li></ul></li><li class="cycle has"><span class="cnm">System Core 2019</span><ul><li><a href="draft-review-system_core_2019.html" class="linked">System Core 2019</a></li></ul></li><li class="cycle "><span class="cnm">Magnum Opus</span><ul><li class="plain"><span class="nm">Magnum Opus</span></li></ul></li><li class="cycle "><span class="cnm">NAPD Multiplayer</span><ul><li class="plain"><span class="nm">NAPD Multiplayer</span></li></ul></li><li class="cycle "><span class="cnm">Reign and Reverie</span><ul><li class="plain"><span class="nm">Reign and Reverie</span></li></ul></li><li class="cycle "><span class="cnm">Kitara</span><ul><li class="plain"><span class="nm">Kampala Ascendent</span></li><li class="plain"><span class="nm">Whispers in Nalubaale</span></li><li class="plain"><span class="nm">The Devil and the Dragon</span></li><li class="plain"><span class="nm">Council of the Crest</span></li><li class="plain"><span class="nm">Down the White Nile</span></li><li class="plain"><span class="nm">Sovereign Sight</span></li></ul></li><li class="cycle "><span class="cnm">Revised Core Set</span><ul><li class="plain"><span class="nm">Revised Core Set</span></li></ul></li><li class="cycle "><span class="cnm">Red Sand</span><ul><li class="plain"><span class="nm">Crimson Dust</span></li><li class="plain"><span class="nm">Free Mars</span></li><li class="plain"><span class="nm">Blood and Water</span></li><li class="plain"><span class="nm">Earth's Scion</span></li><li class="plain"><span class="nm">Station One</span></li><li class="plain"><span class="nm">Daedalus Complex</span></li></ul></li><li class="cycle "><span class="cnm">Terminal Directive</span><ul><li class="plain"><span class="nm">Terminal Directive Cards</span></li><li class="plain"><span class="nm">Terminal Directive Campaign</span></li></ul></li><li class="cycle has"><span class="cnm">Flashpoint</span><ul><li class="plain"><span class="nm">Quorum</span></li><li class="plain"><span class="nm">Martial Law</span></li><li><a href="draft-review-intervention.html" class="linked current">Intervention</a></li><li class="plain"><span class="nm">Escalation</span></li><li class="plain"><span class="nm">Blood Money</span></li><li class="plain"><span class="nm">23 Seconds</span></li></ul></li><li class="cycle "><span class="cnm">Mumbad</span><ul><li class="plain"><span class="nm">Fear the Masses</span></li><li class="plain"><span class="nm">The Liberated Mind</span></li><li class="plain"><span class="nm">Salsette Island</span></li><li class="plain"><span class="nm">Democracy and Dogma</span></li><li class="plain"><span class="nm">Business First</span></li><li class="plain"><span class="nm">Kala Ghoda</span></li></ul></li><li class="cycle "><span class="cnm">Data and Destiny</span><ul><li class="plain"><span class="nm">Data and Destiny</span></li></ul></li><li class="cycle "><span class="cnm">SanSan</span><ul><li class="plain"><span class="nm">The Universe of Tomorrow</span></li><li class="plain"><span class="nm">Old Hollywood</span></li><li class="plain"><span class="nm">The Underway</span></li><li class="plain"><span class="nm">Chrome City</span></li><li class="plain"><span class="nm">Breaker Bay</span></li><li class="plain"><span class="nm">The Valley</span></li></ul></li><li class="cycle "><span class="cnm">Order and Chaos</span><ul><li class="plain"><span class="nm">Order and Chaos</span></li></ul></li><li class="cycle "><span class="cnm">Lunar</span><ul><li class="plain"><span class="nm">The Source</span></li><li class="plain"><span class="nm">All That Remains</span></li><li class="plain"><span class="nm">Up and Over</span></li><li class="plain"><span class="nm">First Contact</span></li><li class="plain"><span class="nm">The Spaces Between</span></li><li class="plain"><span class="nm">Upstalk</span></li></ul></li><li class="cycle "><span class="cnm">Honor and Profit</span><ul><li class="plain"><span class="nm">Honor and Profit</span></li></ul></li><li class="cycle "><span class="cnm">Spin</span><ul><li class="plain"><span class="nm">Double Time</span></li><li class="plain"><span class="nm">Fear and Loathing</span></li><li class="plain"><span class="nm">True Colors</span></li><li class="plain"><span class="nm">Mala Tempora</span></li><li class="plain"><span class="nm">Second Thoughts</span></li><li class="plain"><span class="nm">Opening Moves</span></li></ul></li><li class="cycle "><span class="cnm">Creation and Control</span><ul><li class="plain"><span class="nm">Creation and Control</span></li></ul></li><li class="cycle "><span class="cnm">Genesis</span><ul><li class="plain"><span class="nm">Future Proof</span></li><li class="plain"><span class="nm">Humanity's Shadow</span></li><li class="plain"><span class="nm">A Study in Static</span></li><li class="plain"><span class="nm">Cyber Exodus</span></li><li class="plain"><span class="nm">Trace Amount</span></li><li class="plain"><span class="nm">What Lies Ahead</span></li></ul></li><li class="cycle "><span class="cnm">Draft</span><ul><li class="plain"><span class="nm">Draft</span></li></ul></li><li class="cycle "><span class="cnm">Core Set</span><ul><li class="plain"><span class="nm">Core Set</span></li></ul></li></ul></nav>
+  <div class="main" id="main" tabindex="-1">
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="영문/한국어/id 검색…">
+    <button class="chip active" data-f="all">전체</button>
+    <button class="chip" data-f="undecided">미결정만</button>
+    <button class="chip" data-f="accepted">승인만</button>
+    <button class="chip" data-f="rejected">미승인만</button>
+    <label class="toggle"><input type="checkbox" id="hintOnly"> 힌트 있는 카드만</label>
+  </div>
+  <div class="stale hidden" id="stale"></div>
+  <div class="summary" id="summary"></div>
+  <div class="batch">
+    <button id="batchAccept">보이는 카드 모두 승인</button>
+    <button id="batchReject">보이는 카드 모두 미승인</button>
+    <button id="clearAll">전체 초기화</button>
+  </div>
+  <div id="list"></div>
+  <footer>
+    카드 데이터는 이 HTML 생성 시점의 drafts/ko/intervention.json + 영문 원본 스냅샷입니다.
+    draft-generate --force 재실행 후에는 이 스크립트로 재생성하세요.
+    선택·수정 상태는 브라우저(localStorage)에 draft 내용 지문(fingerprint)과 함께 저장됩니다.
+  </footer>
+  </div>
+</div>
+<div class="exportbar">
+  <span class="count" id="count"></span>
+  <button class="primary" id="openExport">매니페스트 내보내기</button>
+  <button id="copyUrl">결정 URL 복사</button>
+</div>
+<dialog id="dlg">
+  <h2 style="margin:0 0 6px;font-size:16px">accept/intervention-draft-review.json 내보내기</h2>
+  <p style="font-size:13px;color:var(--muted);margin:4px 0">아래 JSON을 <b>accept/intervention-draft-review.json</b>으로 저장한 뒤:</p>
+  <pre id="applyCmds"></pre>
+  <textarea id="out" readonly aria-label="내보내기 JSON"></textarea>
+  <div style="display:flex;gap:8px">
+    <button id="download">파일로 저장</button>
+    <button id="copy">클립보드 복사</button>
+    <button id="closeDlg" style="margin-left:auto">닫기</button>
+  </div>
+</dialog>
+<script id="data" type="application/json">{"version": 1, "fingerprint": "d122e02b8d2d", "generated_at": "2026-12-03 13:06 UTC", "pack": "intervention", "staged_generated_at": "2026-12-03T12:57:54.759Z", "report_id": "intervention-draft-1", "entries": [{"id": "best_defense", "title_en": "Best Defense", "title_ko": "최선의 방어", "text_en": "Trash 1 installed card with an install cost equal to or less than the number of tags the Runner has.", "text_ko": "러너가 가진 태그 수 이하의 설치 비용을 가진 설치된 카드 1장을 폐기한다.", "faces": []}, {"id": "blackstone", "title_en": "Blackstone", "title_ko": "블랙스톤", "text_en": "Interface → <strong>1[credit]:</strong> Break 1 <strong>barrier</strong> subroutine.\n<strong>3[credit]:</strong> +4 strength for the remainder of this run. Use this ability only by spending at least 1[credit] from a <strong>stealth</strong> card.", "text_ko": "인터페이스 → <strong>1[credit]:</strong> <strong>방벽</strong> 서브루틴 1개를 깬다.\n<strong>3[credit]:</strong> 이번 런 동안 +4 힘. 이 능력은 <strong>스텔스</strong> 카드의 크레딧을 최소 1[credit] 지불해야만 사용할 수 있다.", "faces": []}, {"id": "blockade_runner", "title_en": "Blockade Runner", "title_ko": "봉쇄 돌파선", "text_en": "[click],[click]: Draw 3 cards. Shuffle 1 card from your grip into your stack.", "text_ko": "[click],[click]: 카드 3장을 뽑는다. 당신의 그립에서 카드 1장을 당신의 스택에 섞어 넣는다.", "faces": []}, {"id": "bulwark", "title_en": "Bulwark", "title_ko": "방파제", "text_en": "When you rez this ice, take 1 bad publicity.\nWhen the Runner encounters this ice, if there is an installed <strong>AI</strong> program, gain 2[credit].\n[subroutine] The Runner trashes 1 installed program.\n[subroutine] Gain 2[credit]. End the run.\n[subroutine] Gain 2[credit]. End the run.", "text_ko": "방파제를 레즈할 때, 악평 1개를 갖는다.\n러너가 방파제와 대치할 때, 설치된 <strong>AI</strong> 프로그램이 있다면 2[credit]을 얻는다.\n[subroutine] 러너는 설치된 프로그램 1개를 폐기한다.\n[subroutine] 2[credit]을 얻는다. 런을 종료한다.\n[subroutine] 2[credit]을 얻는다. 런을 종료한다.", "faces": []}, {"id": "chief_slee", "title_en": "Chief Slee", "title_ko": "슬리 서장", "text_en": "Whenever an encounter with a piece of ice ends, place 1 power counter on Chief Slee for each unbroken subroutine on the encountered piece of ice.\n[click], <strong>5 hosted power counters</strong>: Do 5 meat damage.", "text_ko": "아이스 하나와의 대치가 끝날 때마다, 대치한 아이스의 깨지지 않은 서브루틴 하나당 슬리 서장에 파워 카운터 1개를 올려놓는다.\n[click], <strong>호스트된 파워 카운터 5개</strong>: 육체 피해 5점을 입힌다.", "faces": []}, {"id": "citadel_sanctuary", "title_en": "Citadel Sanctuary", "title_ko": "시타델 성역", "text_en": "When your discard phase ends while you are tagged, the Corp must trace[1]. If unsuccessful, remove 1 tag.\n[interrupt] → [trash], <strong>trash all cards from your grip:</strong> Prevent all meat damage.", "text_ko": "당신이 태그된 상태로 당신의 폐기 단계가 끝날 때, 기업은 반드시 <trace>추적 1</trace>을 수행한다. 실패하면, 태그 1개를 제거한다.\n[interrupt] → [trash], <strong>당신의 그립에 있는 모든 카드를 폐기:</strong> 모든 육체 피해를 방지한다.", "faces": []}, {"id": "data_ward", "title_en": "Data Ward", "title_ko": "데이터 감시병", "text_en": "When the Runner encounters this ice, they take 1 tag unless they pay 3[credit].\n[subroutine] End the run if the Runner is tagged.\n[subroutine] End the run if the Runner is tagged.\n[subroutine] End the run if the Runner is tagged.\n[subroutine] End the run if the Runner is tagged.", "text_ko": "러너가 데이터 감시병과 대치할 때, 3[credit]을 지불하지 않으면 러너는 태그 1개를 갖는다.\n[subroutine] 러너가 태그되었다면 런을 종료한다.\n[subroutine] 러너가 태그되었다면 런을 종료한다.\n[subroutine] 러너가 태그되었다면 런을 종료한다.\n[subroutine] 러너가 태그되었다면 런을 종료한다.", "faces": []}, {"id": "drone_screen", "title_en": "Drone Screen", "title_ko": "드론 차단막", "text_en": "If the Runner is tagged, Drone Screen gains \"Whenever the Runner initiates a run on this server, Trace[3]. If successful, do 1 meat damage (cannot be prevented).\"", "text_ko": "러너가 태그되었다면, 드론 차단막은 \"러너가 이 서버로 런을 시작할 때마다, <trace>추적 3</trace> 성공하면, 육체 피해 1점을 입힌다(방지할 수 없다).\"를 얻는다.", "faces": []}, {"id": "ele_smoke_scovak_cynosure_of_the_net", "title_en": "Ele \"Smoke\" Scovak: Cynosure of the Net", "title_ko": "엘레 \"스모크\" 스코박: 넷의 구심점", "text_en": "1[recurring-credit]\nUse this credit to pay for using <strong>icebreakers</strong>.", "text_ko": "1[recurring-credit]\n이 크레딧은 <strong>아이스브레이커</strong>를 사용하는 비용을 지불하는 데에만 사용한다.", "faces": []}, {"id": "frantic_coding", "title_en": "Frantic Coding", "title_ko": "광란의 코딩", "text_en": "Look at the top 10 cards of your stack. If any of those cards are programs, you may install one of them, lowering the install cost by 5. Trash the rest of those cards.", "text_ko": "당신의 스택 맨 위 카드 10장을 본다. 그 카드들 중 프로그램이 있다면, 그중 하나를 설치 비용을 5 낮춰 설치할 수 있다. 나머지 카드들은 폐기한다.", "faces": []}, {"id": "fumiko_yamamori", "title_en": "Fumiko Yamamori", "title_ko": "야마모리 후미코", "text_en": "Whenever you and the Runner reveal secretly spent credits, do 1 meat damage if you and the Runner spent a different number of credits.", "text_ko": "당신과 러너가 비밀리에 지불한 크레딧을 공개할 때마다, 당신과 러너가 지불한 크레딧 수가 다르다면 육체 피해 1점을 입힌다.", "faces": []}, {"id": "government_investigations", "title_en": "Government Investigations", "title_ko": "정부 조사", "text_en": "This card is not trashed until another <strong>current</strong> is played or an agenda is scored.\nWhile secretly spending credits, players cannot spend 2[credit].", "text_ko": "이 카드는 다른 <strong>동향</strong>이 플레이되거나 아젠다가 득점될 때까지 폐기되지 않는다.\n비밀리에 크레딧을 지불하는 동안, 플레이어들은 2[credit]을 지불할 수 없다.", "faces": []}, {"id": "hasty_relocation", "title_en": "Hasty Relocation", "title_ko": "급한 이전", "text_en": "As an additional cost to play this operation, trash the top card of R&D.\nDraw 3 cards. Add 3 cards from HQ to the top of R&D in any order.", "text_ko": "이 운영을 플레이하기 위한 추가 비용으로, 연구개발부(R&D)의 맨 위 카드를 폐기한다.\n카드 3장을 뽑는다. 본부(HQ)의 카드 3장을 원하는 순서로 연구개발부(R&D)의 맨 위에 더한다.", "faces": []}, {"id": "preemptive_action", "title_en": "Preemptive Action", "title_ko": "선제 조치", "text_en": "After you resolve this operation, end your action phase.\nShuffle 3 cards from Archives into R&D. Remove Preemptive Action from the game instead of trashing it.", "text_ko": "이 운영을 해결한 후, 당신의 행동 단계를 종료한다.\n기록보관소의 카드 3장을 연구개발부(R&D)에 섞어 넣는다. 선제 조치를 폐기하는 대신 게임에서 제거한다.", "faces": []}, {"id": "saker", "title_en": "Saker", "title_ko": "세이커", "text_en": "Interface → <strong>1[credit]:</strong> Break 1 <strong>barrier</strong> subroutine.\n<strong>2[credit]:</strong> +2 strength.\n<strong>2[credit]</strong>, <strong>add this program to your grip:</strong> Derez 1 <strong>barrier</strong> this program fully broke during this encounter.", "text_ko": "인터페이스 → <strong>1[credit]:</strong> <strong>방벽</strong> 서브루틴 1개를 깬다.\n<strong>2[credit]:</strong> +2 힘.\n<strong>2[credit]</strong>, <strong>세이커를 당신의 그립에 더하기:</strong> 이번 대치 중에 세이커가 완전히 깬 <strong>방벽</strong> 1개를 디레즈한다.", "faces": []}, {"id": "the_gauntlet", "title_en": "The Gauntlet", "title_ko": "건틀릿", "text_en": "+2[mu]\nWhenever you breach HQ during a run, access 1 additional card for each piece of ice protecting HQ that you fully broke during that run.\nLimit 1 <strong>console</strong> per player.", "text_ko": "+2[mu]\n런 중에 본부(HQ)를 돌파할 때마다, 그 런 동안 당신이 완전히 깬 본부(HQ)를 보호하는 아이스 하나당 카드 1장을 추가로 액세스한다.\n플레이어당 <strong>콘솔</strong> 1장으로 제한된다.", "faces": []}, {"id": "top_hat", "title_en": "Top Hat", "title_ko": "실크햇", "text_en": "Whenever you make a successful run on R&D, instead of breaching R&D, you may choose 1 of the top 5 cards in R&D and access it.", "text_ko": "연구개발부(R&D)로의 런을 성공할 때마다, 연구개발부(R&D)를 돌파하는 대신 연구개발부(R&D)의 맨 위 카드 5장 중 1장을 선택하여 액세스할 수 있다.", "faces": []}, {"id": "wetwork_refit", "title_en": "Wetwork Refit", "title_ko": "암살 개조", "text_en": "Host this operation on a rezzed piece of <strong>bioroid</strong> ice as a condition counter with \"Host ice gains '[subroutine] Do 1 core damage.' before all its other subroutines.\"", "text_ko": "이 운영을 레즈된 <strong>바이오로이드</strong> 아이스 하나에 \"호스트 아이스는 다른 모든 서브루틴보다 앞에 '[subroutine] 코어 피해 1점을 입힌다.'를 얻는다.\"를 가진 상태 카운터로 호스트한다.", "faces": []}], "card_hashes": {"best_defense": "25cf6e3b6e78", "blackstone": "d23bc33da608", "blockade_runner": "df3e48255d16", "bulwark": "c259a200e72d", "chief_slee": "806c6013f3db", "citadel_sanctuary": "2e86e60e7f53", "data_ward": "faf26bd4b6fe", "drone_screen": "4f40b517b933", "ele_smoke_scovak_cynosure_of_the_net": "bea39c8928e5", "frantic_coding": "21eb278ecaef", "fumiko_yamamori": "e78b74f6565a", "government_investigations": "4b61c850b5e6", "hasty_relocation": "eaf387e5b7cf", "preemptive_action": "e3d4e74fe42b", "saker": "b0937d7b47e3", "the_gauntlet": "424793b94fb8", "top_hat": "c5db058db429", "wetwork_refit": "7b8318179151"}, "hints": {}, "pending_terms": []}</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const LS_KEY = "draft-review:" + DATA.pack;
+// Card-level invalidation: selections survive re-drafts of OTHER cards;
+// a card whose Draft hash changed becomes a Stale Decision, kept aside (never
+// dropped, never exported). Stale Decisions live under their own localStorage key.
+const storedHashes = (() => { try { return JSON.parse(localStorage.getItem(LS_KEY + ":hashes") || "{}"); } catch { return {}; } })();
+const $ = (s) => document.querySelector(s);
+
+let state = {};   // id -> {decision: "accept"|"reject", title?: string, text?: string}
+try { state = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { state = {}; }
+let stale = {};   // id -> the decision as the reviewer left it, plus draft_hash it was made against
+try { stale = JSON.parse(localStorage.getItem(LS_KEY + ":stale") || "{}"); } catch (e) { stale = {}; }
+for (const id of Object.keys(state)) {
+  const changed = storedHashes[id] && DATA.card_hashes[id] !== storedHashes[id];
+  if (changed || !DATA.card_hashes[id]) { // changed Draft, or card removed from the draft
+    stale[id] = { ...state[id], draft_hash: storedHashes[id] };
+    delete state[id];
+  }
+}
+const save = () => {
+  for (const id of Object.keys(state)) delete stale[id]; // re-decided: no longer stale
+  const hashes = {};
+  for (const id of Object.keys(state)) hashes[id] = DATA.card_hashes[id];
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  localStorage.setItem(LS_KEY + ":hashes", JSON.stringify(hashes));
+  localStorage.setItem(LS_KEY + ":stale", JSON.stringify(stale));
+};
+save();
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let filter = "all";
+let hintOnly = false;
+// render() rebuilds every card; hand focus back to the control the reviewer was using.
+const refocus = (id, sel) => { const c = document.getElementById("card-" + id); const t = c && c.querySelector(sel); if (t) t.focus(); };
+const hintsOf = (id) => (DATA.hints && DATA.hints[id]) || [];
+const hintHtml = (h) =>
+  `<div class="hint${h.soft ? " soft" : ""}" data-code="${escapeHtml(h.code)}"><b>${escapeHtml(h.label)}</b>${escapeHtml(h.detail)}` +
+  (h.other ? `<details><summary>다른 팩 표현 보기</summary>${h.other.map((o) =>
+    `<div class="other"><div class="idline">${escapeHtml(o.pack)}</div><div class="title">${escapeHtml(o.title)}</div><div class="text">${escapeHtml(o.text)}</div></div>`).join("")}</details>` : "") +
+  `</div>`;
+const decided = (id) => state[id] && state[id].decision === "accept" ? "accept" : state[id] && state[id].decision === "reject" ? "reject" : "undecided";
+function visible() {
+  const q = $("#q").value.trim().toLowerCase();
+  return DATA.entries.filter((e) => {
+    if (filter === "accepted" && decided(e.id) !== "accept") return false;
+    if (filter === "rejected" && decided(e.id) !== "reject") return false;
+    if (filter === "undecided" && decided(e.id) !== "undecided") return false;
+    if (hintOnly && hintsOf(e.id).length === 0) return false;
+    if (!q) return true;
+    return (e.title_en + " " + e.title_ko + " " + e.id + " " + e.text_en + " " + e.text_ko).toLowerCase().includes(q);
+  });
+}
+
+$("#meta").textContent =
+  `생성: ${DATA.generated_at} · pack ${DATA.pack} · 초벌 생성시각 ${DATA.staged_generated_at} · 총 ${DATA.entries.length}장`;
+
+function render() {
+  const rows = visible();
+  const list = $("#list");
+  list.textContent = "";
+  const frag = document.createDocumentFragment();
+  for (const e of rows) {
+    const st = state[e.id] || {};
+    const dec = decided(e.id);
+    const d = document.createElement("div");
+    d.className = "entry" + (dec === "accept" ? " accept" : dec === "reject" ? " reject" : "");
+    d.dataset.id = e.id;
+    d.id = "card-" + e.id;
+    const tKo = st.title !== undefined ? st.title : e.title_ko;
+    const xKo = st.text !== undefined ? st.text : e.text_ko;
+    const faces = e.faces.map((f, i) => {
+      if (!f.title_en && !f.text_en && !f.title_ko && !f.text_ko) return "";
+      const ft = (st.faces && st.faces[i] && st.faces[i].title) !== undefined ? st.faces[i].title : f.title_ko;
+      const fx = (st.faces && st.faces[i] && st.faces[i].text) !== undefined ? st.faces[i].text : f.text_ko;
+      return `<div class="face"><div class="title">${escapeHtml(ft || "")}</div><div class="text">${escapeHtml(fx || "")}</div></div>`;
+    }).join("");
+    d.innerHTML =
+      `<div class="cols">
+         <div class="col"><h3>영문 원본</h3><div class="title">${escapeHtml(e.title_en)}</div><div class="text">${escapeHtml(e.text_en)}</div></div>
+         <div class="col"><h3>초벌 (한국어)${st.title !== undefined || st.text !== undefined ? " · 수정됨" : ""}</h3>
+           <div class="title">${escapeHtml(tKo)}</div><div class="text">${escapeHtml(xKo)}</div>${faces}</div>
+       </div>
+       ${hintsOf(e.id).length ? `<div class="hints">${hintsOf(e.id).map(hintHtml).join("")}</div>` : ""}
+       ${stale[e.id] ? `<div class="stalebox"><b>낡은 결정</b> — Draft가 바뀌어 이 결정은 내보내지 않습니다. 예전 결정: ${stale[e.id].decision === "accept" ? "승인" : "미승인"}<div class="title">${escapeHtml(stale[e.id].title !== undefined ? stale[e.id].title : "(수정 없음)")}</div><div class="text">${escapeHtml(stale[e.id].text !== undefined ? stale[e.id].text : "")}</div></div>` : ""}
+       <div class="idline">${escapeHtml(e.id)}</div>
+       <div class="actions">
+         <button class="yes${dec === "accept" ? " on" : ""}">승인</button>
+         <button class="no${dec === "reject" ? " on" : ""}">미승인</button>
+         <button class="editbtn edit">수정</button>
+       </div>`;
+    d.querySelector(".yes").onclick = () => { state[e.id] = { ...st, decision: "accept" }; save(); render(); refocus(e.id, ".yes"); };
+    d.querySelector(".no").onclick = () => { state[e.id] = { ...st, decision: "reject" }; save(); render(); refocus(e.id, ".no"); };
+    d.querySelector(".edit").onclick = () => {
+      const existing = d.querySelector(".editwrap");
+      if (existing) { existing.remove(); return; }
+      const wrap = document.createElement("div");
+      wrap.className = "editwrap";
+      const ta = document.createElement("textarea");
+      ta.className = "edit";
+      ta.value = tKo + "\n---\n" + xKo;
+      ta.title = "첫 줄=제목, --- 구분선, 이후=본문";
+      const btns = document.createElement("div");
+      btns.style.cssText = "display:flex;gap:6px;margin-top:6px";
+      const ok = document.createElement("button");
+      ok.textContent = "수정 확인";
+      ok.style.cssText = "border-radius:7px;padding:5px 14px;font-size:13px;cursor:pointer;border:1px solid var(--ok);background:var(--ok);color:#fff";
+      const cancel = document.createElement("button");
+      cancel.textContent = "취소";
+      cancel.style.cssText = "border-radius:7px;padding:5px 14px;font-size:13px;cursor:pointer;border:1px solid var(--line);background:#fff";
+      ok.onclick = () => {
+        const parts = ta.value.split("\n---\n");
+        const next = { ...st, decision: "accept" };
+        next.title = parts[0].replace(/\n$/, "");
+        next.text = parts.slice(1).join("\n---\n").replace(/^\n/, "");
+        state[e.id] = next; save(); render(); refocus(e.id, ".editbtn");
+      };
+      cancel.onclick = () => wrap.remove();
+      btns.append(ok, cancel);
+      wrap.append(ta, btns);
+      d.querySelector(".actions").after(wrap);
+    };
+    frag.appendChild(d);
+  }
+  list.appendChild(frag);
+  const acc = DATA.entries.filter((e) => decided(e.id) === "accept").length;
+  const rej = DATA.entries.filter((e) => decided(e.id) === "reject").length;
+  const hintCards = DATA.entries.filter((e) => hintsOf(e.id).length > 0).length;
+  $("#summary").innerHTML = `<span>총 <b>${DATA.entries.length}</b>장</span><span>승인 <b>${acc}</b></span><span>미승인 <b>${rej}</b></span><span>미결정 <b>${DATA.entries.length - acc - rej}</b></span><span>힌트 있는 카드 <b>${hintCards}</b>장</span><span>표시 중 <b>${rows.length}</b>장</span>`;
+  const staleIds = Object.keys(stale);
+  const staleEl = $("#stale");
+  staleEl.classList.toggle("hidden", staleIds.length === 0);
+  staleEl.innerHTML = `<b>낡은 결정 ${staleIds.length}장</b> — ` + staleIds.map((id) =>
+    (DATA.card_hashes[id] ? `<a href="#card-${escapeHtml(id)}">${escapeHtml(id)}</a>` : `${escapeHtml(id)} (Draft에서 삭제됨)`) +
+    ` <button type="button" data-clear="${escapeHtml(id)}">비우기</button>`).join(" ") +
+    ` <button type="button" id="clearStale">낡은 결정 모두 비우기</button>`;
+  $("#count").innerHTML = `승인 <b>${acc}</b> / ${DATA.entries.length}장`;
+}
+
+document.querySelectorAll(".chip").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+  b.classList.add("active");
+  filter = b.dataset.f;
+  render();
+});
+$("#q").addEventListener("input", render);
+$("#hintOnly").addEventListener("change", (ev) => { hintOnly = ev.target.checked; render(); });
+$("#batchAccept").onclick = () => { for (const e of visible()) state[e.id] = { ...(state[e.id] || {}), decision: "accept" }; save(); render(); };
+$("#batchReject").onclick = () => { for (const e of visible()) state[e.id] = { ...(state[e.id] || {}), decision: "reject" }; save(); render(); };
+// Clearing Stale Decisions is explicit and confirmed; current decisions are untouched.
+$("#stale").addEventListener("click", (ev) => {
+  const btn = ev.target.closest("button");
+  if (!btn) return;
+  const ids = btn.dataset.clear ? [btn.dataset.clear] : btn.id === "clearStale" ? Object.keys(stale) : [];
+  if (!ids.length || !confirm(`낡은 결정 ${ids.length}장을 비웁니다. 예전 수정문은 복구할 수 없습니다. 계속할까요?`)) return;
+  for (const id of ids) delete stale[id];
+  save(); render();
+});
+$("#clearAll").onclick = () => { state = {}; save(); render(); };
+
+// Decision Bundle (version 2): per-card decision + Reviewer Edits + the Draft
+// hash the decision was made against. Undecided cards get no entry. An edit
+// identical to the Draft counts as no edit.
+function buildBundle() {
+  const cards = {};
+  for (const e of DATA.entries) {
+    const st = state[e.id];
+    if (!st || (st.decision !== "accept" && st.decision !== "reject")) continue;
+    const entry = { decision: st.decision, draft_hash: DATA.card_hashes[e.id] };
+    const edits = {};
+    if (st.title !== undefined && st.title !== e.title_ko) edits.title = st.title;
+    if (st.text !== undefined && st.text !== e.text_ko) edits.text = st.text;
+    if (Object.keys(edits).length > 0) entry.edits = edits;
+    cards[e.id] = entry;
+  }
+  return { version: 2, kind: "draft", pack: DATA.pack, generated_at: new Date().toISOString(), cards };
+}
+$("#openExport").onclick = () => {
+  const bundle = buildBundle();
+  const acc = Object.values(bundle.cards).filter((c) => c.decision === "accept").length;
+  $("#applyCmds").textContent =
+    `node dist/cli.js promote-drafts --pack ${DATA.pack} --manifest accept/${DATA.pack}-draft-review.json --data-repo ~/workspace/netrunner-cards-json --dry-run\n` +
+    `node dist/cli.js promote-drafts --pack ${DATA.pack} --manifest accept/${DATA.pack}-draft-review.json --apply --allow-dirty --data-repo ~/workspace/netrunner-cards-json   # 실제 반영 (${acc}장; data repo에 커밋 안 된 변경이 없으면 --allow-dirty 생략 가능)\n` +
+    `node dist/cli.js mark-reviewed --cards ${DATA.entries.filter((e) => decided(e.id) === "accept").slice(0, 3).map((e) => e.id).join(",")},...   # 검토 완료 표시`;
+  $("#out").value = JSON.stringify(bundle, null, 2);
+  $("#dlg").showModal();
+};
+$("#download").onclick = () => {
+  const blob = new Blob([$("#out").value], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = DATA.pack + "-draft-review.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("#copy").onclick = async () => { await navigator.clipboard.writeText($("#out").value); $("#copy").textContent = "복사됨 ✓"; setTimeout(() => ($("#copy").textContent = "클립보드 복사"), 1500); };
+$("#closeDlg").onclick = () => $("#dlg").close();
+
+const b64urlBytes = (bytes) => {
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}; // spread 금지: 큰 payload에서 RangeError (Safari)
+const b64urlDecode = (s) =>
+  Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) =>
+    c.charCodeAt(0),
+  );
+async function deflateRaw(json) {
+  if (typeof CompressionStream === "undefined") return null;
+  const buf = await new Response(
+    new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw")),
+  ).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function decodeRaw(bytes) {
+  return await new Response(
+    new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate-raw")),
+  ).text();
+}
+$("#copyUrl").onclick = async () => {
+  // Same Decision Bundle as the file export; only the encoding differs.
+  const payload = buildBundle();
+  const json = JSON.stringify(payload);
+  const deflated = await deflateRaw(json);
+  const frag = deflated
+    ? "1." + b64urlBytes(deflated)
+    : "0." + b64urlBytes(new TextEncoder().encode(json));
+  const url = location.origin + location.pathname + "#d=" + frag;
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    prompt("아래 URL을 복사하세요:", url);
+  }
+  $("#count").innerHTML = `결정 URL 복사됨 (${url.length.toLocaleString()}자)`;
+};
+
+(async () => {
+  const m = location.hash.match(/#d=(.+)/);
+  if (!m) return;
+  try {
+    const body = m[1].slice(2);
+    const json =
+      m[1][0] === "1"
+        ? await decodeRaw(b64urlDecode(body))
+        : new TextDecoder().decode(b64urlDecode(body));
+    const p = JSON.parse(json);
+    if (p.version !== 2 || p.pack !== DATA.pack) {
+      alert("결정 URL이 이 페이지(팩/버전)와 일치하지 않거나 이전 형식입니다. 검수 페이지에서 다시 내보내세요.");
+      return;
+    }
+    const existing = Object.keys(state).length;
+    if (
+      existing > 0 &&
+      !confirm(`저장된 검토 상태 ${existing}장을 URL 상태로 덮어쓸까요?`)
+    )
+      return;
+    state = {};
+    for (const [id, c] of Object.entries(p.cards || {})) {
+      if (DATA.card_hashes[id] && c.draft_hash === DATA.card_hashes[id]) {
+        state[id] = { decision: c.decision, ...(c.edits || {}) };
+      }
+    }
+    try {
+      history.replaceState(null, "", location.pathname + location.search);
+    } catch {} // 재복원 방지 (file://에서 throw하는 브라우저 존재 — 실패해도 무해)
+    save();
+    render();
+  } catch (e) {
+    alert("결정 URL 해석 실패: " + (e && e.message));
+  }
+})();
+
+render();
+
+// Deep-link: #card-<id> scrolls to the card and flashes it.
+function flashCard(el) {
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  el.style.outline = "3px solid var(--accent)";
+  setTimeout(() => (el.style.outline = ""), 2000);
+}
+function jumpToHash() {
+  if (!location.hash.startsWith("#card-")) return;
+  const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (el) flashCard(el);
+}
+window.addEventListener("hashchange", jumpToHash);
+jumpToHash();
+</script>
+</body>
+</html>
