@@ -15,8 +15,7 @@
   header { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 20px; }
   h1 { font-size: 18px; margin: 0 0 2px; }
   .meta { color: var(--muted); font-size: 12.5px; }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 16px 20px 80px; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; position: sticky; top: 92px; z-index: 9;
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; position: sticky; top: 78px; z-index: 9;
              background: var(--bg); padding: 8px 0; }
   .toolbar input[type=search] { flex: 1 1 220px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; background: var(--card); }
   .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
@@ -24,17 +23,17 @@
   label.toggle { font-size: 13px; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
   .summary { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
   .summary b { color: var(--ink); }
-  .batch { display: flex; gap: 8px; margin: 8px 0 16px; }
+  .batch { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
   .batch button, .exportbar button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
   .batch button:hover { border-color: var(--accent); }
-  .entry { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; scroll-margin-top: 100px; }
+  .entry { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; scroll-margin-top: 140px; }
   .entry.accept { border-color: var(--ok); background: var(--okbg); }
   .entry.reject { opacity: .62; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
   .col h3 { font-size: 12px; margin: 0 0 6px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-  .title { font-weight: 700; font-size: 15.5px; margin-bottom: 6px; word-break: break-word; }
-  .text { white-space: pre-wrap; font-size: 14px; word-break: break-word; }
+  .title { font-weight: 700; font-size: 15.5px; margin-bottom: 6px; word-break: keep-all; overflow-wrap: anywhere; }
+  .text { white-space: pre-wrap; font-size: 14px; word-break: keep-all; overflow-wrap: anywhere; }
   .face { border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 8px; }
   .idline { font-size: 12px; color: var(--muted); margin-top: 6px; word-break: break-all; }
   .actions { display: flex; gap: 6px; margin-top: 10px; }
@@ -44,8 +43,6 @@
   .editbtn { margin-left: auto; font-size: 12.5px; }
   textarea.edit { width: 100%; min-height: 120px; font: 13px/1.5 ui-monospace,monospace; margin-top: 8px;
                   border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
-  details.terms { margin-top: 8px; font-size: 13px; }
-  details.terms summary { cursor: pointer; color: var(--warn); }
   .exportbar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--line);
                padding: 10px 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; z-index: 10; }
   .exportbar .count { font-size: 14px; }
@@ -57,7 +54,16 @@
   .stale { background: var(--warnbg); border: 1px solid var(--warn); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 13px; }
   .stale a { margin-right: 8px; }
   .stalebox { background: var(--warnbg); border: 1px solid var(--warn); border-radius: 8px; padding: 8px 12px; margin-top: 8px; font-size: 13px; }
+  .hints { margin-top: 8px; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; }
+  .hint { color: var(--warn); background: var(--warnbg); border-left: 3px solid var(--warn); border-radius: 4px; padding: 2px 8px; }
+  .hint.soft { color: var(--muted); background: #f3f4f6; border-left-color: #cbd5e1; }
+  .hint b { margin-right: 6px; }
+  .hint details { margin-top: 2px; color: var(--ink); }
+  .hint details summary { cursor: pointer; color: var(--accent); }
+  .hint .other { margin: 4px 0 2px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+  .hint .other .text { font-size: 12.5px; }
   .hidden { display: none !important; }
+  @media (max-width: 700px) { header, .toolbar { position: static; } }  /* sticky header+toolbar would take 30-45% of a phone screen */
   footer { color: var(--muted); font-size: 12px; margin-top: 24px; }
   .sidebar { flex: 0 0 240px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto;
              background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
@@ -70,7 +76,6 @@
                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sidebar a:hover { background: #eef2f7; }
   .sidebar a.linked { font-weight: 700; font-size: 13.5px; padding: 5px 8px; }
-  .sidebar a .n { color: var(--muted); font-size: 11.5px; white-space: nowrap; font-weight: 400; }
   .sidebar a.current { background: #eef2ff; }
   .sidebar li.cycle { margin-top: 10px; }
   .sidebar li.cycle:first-of-type { margin-top: 2px; }
@@ -79,9 +84,13 @@
   .sidebar li.cycle:not(.has) > .cnm { color: var(--muted); font-weight: 400; }
   .sidebar li.cycle > ul { list-style: none; margin: 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); }
   .sidebar li.plain .nm { color: var(--muted); }
-  .layout { display: flex; align-items: flex-start; gap: 18px; max-width: 1280px; margin: 0 auto; padding: 20px; }
+  .layout { display: flex; align-items: flex-start; gap: 18px; max-width: 1280px; margin: 0 auto; padding: 20px 20px 100px; }  /* 100px: keeps the end of the page clear of the fixed export bar */
+  .skiplink { position: absolute; left: -9999px; top: 8px; z-index: 20; padding: 6px 12px; border-radius: 6px;
+              background: var(--card); color: var(--accent); border: 1px solid var(--accent); font-size: 13px; }
+  .skiplink:focus { left: 8px; }
+  .main:focus { outline: none; }
   .layout > .main { flex: 1 1 auto; min-width: 0; }
-  @media (max-width: 860px) { .layout { flex-direction: column; } .sidebar { position: static; max-height: none; flex: 1 1 auto; width: 100%; } }
+  @media (max-width: 860px) { .layout { flex-direction: column; } .sidebar { position: static; max-height: none; flex: 1 1 auto; width: 100%; order: 2; } }
 
 </style>
 </head>
@@ -91,14 +100,15 @@
   <div class="meta" id="meta"></div>
 </header>
 <div class="layout">
-<nav class="sidebar"><h3>Sets</h3><ul><li class="hub"><a href="index.html">← 허브로</a></li><li class="cycle has"><span class="cnm">Vantage Point</span><ul><li><a href="draft-review-vantage_point.html" class="linked">Vantage Point</a></li></ul></li><li class="cycle has"><span class="cnm">Elevation</span><ul><li><a href="draft-review-elevation.html" class="linked">Elevation</a></li></ul></li><li class="cycle has"><span class="cnm">Liberation</span><ul><li><a href="draft-review-rebellion_without_rehearsal.html" class="linked">Rebellion Without Rehearsal</a></li><li><a href="draft-review-the_automata_initiative.html" class="linked">The Automata Initiative</a></li></ul></li><li class="cycle has"><span class="cnm">Borealis</span><ul><li><a href="draft-review-parhelion.html" class="linked">Parhelion</a></li><li><a href="draft-review-midnight_sun.html" class="linked">Midnight Sun</a></li><li><a href="draft-review-midnight_sun_booster_pack.html" class="linked">Midnight Sun Booster Pack</a></li></ul></li><li class="cycle has"><span class="cnm">System Gateway</span><ul><li><a href="draft-review-system_gateway.html" class="linked">System Gateway</a></li></ul></li><li class="cycle has"><span class="cnm">System Update 2021</span><ul><li><a href="draft-review-system_update_2021.html" class="linked">System Update 2021</a></li></ul></li><li class="cycle "><span class="cnm">Salvaged Memories</span><ul><li class="plain"><span class="nm">Salvaged Memories</span></li></ul></li><li class="cycle has"><span class="cnm">Ashes</span><ul><li><a href="draft-review-uprising.html" class="linked">Uprising</a></li><li><a href="draft-review-uprising_booster_pack.html" class="linked">Uprising Booster Pack</a></li><li><a href="draft-review-downfall.html" class="linked">Downfall</a></li></ul></li><li class="cycle has"><span class="cnm">Magnum Opus Reprint</span><ul><li><a href="draft-review-magnum_opus_reprint.html" class="linked current">Magnum Opus Reprint</a></li></ul></li><li class="cycle has"><span class="cnm">System Core 2019</span><ul><li><a href="draft-review-system_core_2019.html" class="linked">System Core 2019</a></li></ul></li><li class="cycle "><span class="cnm">Magnum Opus</span><ul><li class="plain"><span class="nm">Magnum Opus</span></li></ul></li><li class="cycle "><span class="cnm">NAPD Multiplayer</span><ul><li class="plain"><span class="nm">NAPD Multiplayer</span></li></ul></li><li class="cycle "><span class="cnm">Reign and Reverie</span><ul><li class="plain"><span class="nm">Reign and Reverie</span></li></ul></li><li class="cycle "><span class="cnm">Kitara</span><ul><li class="plain"><span class="nm">Kampala Ascendent</span></li><li class="plain"><span class="nm">Whispers in Nalubaale</span></li><li class="plain"><span class="nm">The Devil and the Dragon</span></li><li class="plain"><span class="nm">Council of the Crest</span></li><li class="plain"><span class="nm">Down the White Nile</span></li><li class="plain"><span class="nm">Sovereign Sight</span></li></ul></li><li class="cycle "><span class="cnm">Revised Core Set</span><ul><li class="plain"><span class="nm">Revised Core Set</span></li></ul></li><li class="cycle "><span class="cnm">Red Sand</span><ul><li class="plain"><span class="nm">Crimson Dust</span></li><li class="plain"><span class="nm">Free Mars</span></li><li class="plain"><span class="nm">Blood and Water</span></li><li class="plain"><span class="nm">Earth's Scion</span></li><li class="plain"><span class="nm">Station One</span></li><li class="plain"><span class="nm">Daedalus Complex</span></li></ul></li><li class="cycle "><span class="cnm">Terminal Directive</span><ul><li class="plain"><span class="nm">Terminal Directive Cards</span></li><li class="plain"><span class="nm">Terminal Directive Campaign</span></li></ul></li><li class="cycle "><span class="cnm">Flashpoint</span><ul><li class="plain"><span class="nm">Quorum</span></li><li class="plain"><span class="nm">Martial Law</span></li><li class="plain"><span class="nm">Intervention</span></li><li class="plain"><span class="nm">Escalation</span></li><li class="plain"><span class="nm">Blood Money</span></li><li class="plain"><span class="nm">23 Seconds</span></li></ul></li><li class="cycle "><span class="cnm">Mumbad</span><ul><li class="plain"><span class="nm">Fear the Masses</span></li><li class="plain"><span class="nm">The Liberated Mind</span></li><li class="plain"><span class="nm">Salsette Island</span></li><li class="plain"><span class="nm">Democracy and Dogma</span></li><li class="plain"><span class="nm">Business First</span></li><li class="plain"><span class="nm">Kala Ghoda</span></li></ul></li><li class="cycle "><span class="cnm">Data and Destiny</span><ul><li class="plain"><span class="nm">Data and Destiny</span></li></ul></li><li class="cycle "><span class="cnm">SanSan</span><ul><li class="plain"><span class="nm">The Universe of Tomorrow</span></li><li class="plain"><span class="nm">Old Hollywood</span></li><li class="plain"><span class="nm">The Underway</span></li><li class="plain"><span class="nm">Chrome City</span></li><li class="plain"><span class="nm">Breaker Bay</span></li><li class="plain"><span class="nm">The Valley</span></li></ul></li><li class="cycle "><span class="cnm">Order and Chaos</span><ul><li class="plain"><span class="nm">Order and Chaos</span></li></ul></li><li class="cycle "><span class="cnm">Lunar</span><ul><li class="plain"><span class="nm">The Source</span></li><li class="plain"><span class="nm">All That Remains</span></li><li class="plain"><span class="nm">Up and Over</span></li><li class="plain"><span class="nm">First Contact</span></li><li class="plain"><span class="nm">The Spaces Between</span></li><li class="plain"><span class="nm">Upstalk</span></li></ul></li><li class="cycle "><span class="cnm">Honor and Profit</span><ul><li class="plain"><span class="nm">Honor and Profit</span></li></ul></li><li class="cycle "><span class="cnm">Spin</span><ul><li class="plain"><span class="nm">Double Time</span></li><li class="plain"><span class="nm">Fear and Loathing</span></li><li class="plain"><span class="nm">True Colors</span></li><li class="plain"><span class="nm">Mala Tempora</span></li><li class="plain"><span class="nm">Second Thoughts</span></li><li class="plain"><span class="nm">Opening Moves</span></li></ul></li><li class="cycle "><span class="cnm">Creation and Control</span><ul><li class="plain"><span class="nm">Creation and Control</span></li></ul></li><li class="cycle "><span class="cnm">Genesis</span><ul><li class="plain"><span class="nm">Future Proof</span></li><li class="plain"><span class="nm">Humanity's Shadow</span></li><li class="plain"><span class="nm">A Study in Static</span></li><li class="plain"><span class="nm">Cyber Exodus</span></li><li class="plain"><span class="nm">Trace Amount</span></li><li class="plain"><span class="nm">What Lies Ahead</span></li></ul></li><li class="cycle "><span class="cnm">Draft</span><ul><li class="plain"><span class="nm">Draft</span></li></ul></li><li class="cycle "><span class="cnm">Core Set</span><ul><li class="plain"><span class="nm">Core Set</span></li></ul></li></ul></nav>
-  <div class="main">
+<a class="skiplink" href="#main">본문으로 건너뛰기</a><nav class="sidebar" aria-label="세트 목록"><h3>Sets</h3><ul><li class="hub"><a href="index.html">← 허브로</a></li><li class="cycle has"><span class="cnm">Vantage Point</span><ul><li><a href="draft-review-vantage_point.html" class="linked">Vantage Point</a></li></ul></li><li class="cycle has"><span class="cnm">Elevation</span><ul><li><a href="draft-review-elevation.html" class="linked">Elevation</a></li></ul></li><li class="cycle has"><span class="cnm">Liberation</span><ul><li><a href="draft-review-rebellion_without_rehearsal.html" class="linked">Rebellion Without Rehearsal</a></li><li><a href="draft-review-the_automata_initiative.html" class="linked">The Automata Initiative</a></li></ul></li><li class="cycle has"><span class="cnm">Borealis</span><ul><li><a href="draft-review-parhelion.html" class="linked">Parhelion</a></li><li><a href="draft-review-midnight_sun.html" class="linked">Midnight Sun</a></li><li><a href="draft-review-midnight_sun_booster_pack.html" class="linked">Midnight Sun Booster Pack</a></li></ul></li><li class="cycle has"><span class="cnm">System Gateway</span><ul><li><a href="draft-review-system_gateway.html" class="linked">System Gateway</a></li></ul></li><li class="cycle has"><span class="cnm">System Update 2021</span><ul><li><a href="draft-review-system_update_2021.html" class="linked">System Update 2021</a></li></ul></li><li class="cycle "><span class="cnm">Salvaged Memories</span><ul><li class="plain"><span class="nm">Salvaged Memories</span></li></ul></li><li class="cycle has"><span class="cnm">Ashes</span><ul><li><a href="draft-review-uprising.html" class="linked">Uprising</a></li><li><a href="draft-review-uprising_booster_pack.html" class="linked">Uprising Booster Pack</a></li><li><a href="draft-review-downfall.html" class="linked">Downfall</a></li></ul></li><li class="cycle has"><span class="cnm">Magnum Opus Reprint</span><ul><li><a href="draft-review-magnum_opus_reprint.html" class="linked current">Magnum Opus Reprint</a></li></ul></li><li class="cycle has"><span class="cnm">System Core 2019</span><ul><li><a href="draft-review-system_core_2019.html" class="linked">System Core 2019</a></li></ul></li><li class="cycle "><span class="cnm">Magnum Opus</span><ul><li class="plain"><span class="nm">Magnum Opus</span></li></ul></li><li class="cycle "><span class="cnm">NAPD Multiplayer</span><ul><li class="plain"><span class="nm">NAPD Multiplayer</span></li></ul></li><li class="cycle "><span class="cnm">Reign and Reverie</span><ul><li class="plain"><span class="nm">Reign and Reverie</span></li></ul></li><li class="cycle "><span class="cnm">Kitara</span><ul><li class="plain"><span class="nm">Kampala Ascendent</span></li><li class="plain"><span class="nm">Whispers in Nalubaale</span></li><li class="plain"><span class="nm">The Devil and the Dragon</span></li><li class="plain"><span class="nm">Council of the Crest</span></li><li class="plain"><span class="nm">Down the White Nile</span></li><li class="plain"><span class="nm">Sovereign Sight</span></li></ul></li><li class="cycle "><span class="cnm">Revised Core Set</span><ul><li class="plain"><span class="nm">Revised Core Set</span></li></ul></li><li class="cycle "><span class="cnm">Red Sand</span><ul><li class="plain"><span class="nm">Crimson Dust</span></li><li class="plain"><span class="nm">Free Mars</span></li><li class="plain"><span class="nm">Blood and Water</span></li><li class="plain"><span class="nm">Earth's Scion</span></li><li class="plain"><span class="nm">Station One</span></li><li class="plain"><span class="nm">Daedalus Complex</span></li></ul></li><li class="cycle "><span class="cnm">Terminal Directive</span><ul><li class="plain"><span class="nm">Terminal Directive Cards</span></li><li class="plain"><span class="nm">Terminal Directive Campaign</span></li></ul></li><li class="cycle "><span class="cnm">Flashpoint</span><ul><li class="plain"><span class="nm">Quorum</span></li><li class="plain"><span class="nm">Martial Law</span></li><li class="plain"><span class="nm">Intervention</span></li><li class="plain"><span class="nm">Escalation</span></li><li class="plain"><span class="nm">Blood Money</span></li><li class="plain"><span class="nm">23 Seconds</span></li></ul></li><li class="cycle "><span class="cnm">Mumbad</span><ul><li class="plain"><span class="nm">Fear the Masses</span></li><li class="plain"><span class="nm">The Liberated Mind</span></li><li class="plain"><span class="nm">Salsette Island</span></li><li class="plain"><span class="nm">Democracy and Dogma</span></li><li class="plain"><span class="nm">Business First</span></li><li class="plain"><span class="nm">Kala Ghoda</span></li></ul></li><li class="cycle "><span class="cnm">Data and Destiny</span><ul><li class="plain"><span class="nm">Data and Destiny</span></li></ul></li><li class="cycle "><span class="cnm">SanSan</span><ul><li class="plain"><span class="nm">The Universe of Tomorrow</span></li><li class="plain"><span class="nm">Old Hollywood</span></li><li class="plain"><span class="nm">The Underway</span></li><li class="plain"><span class="nm">Chrome City</span></li><li class="plain"><span class="nm">Breaker Bay</span></li><li class="plain"><span class="nm">The Valley</span></li></ul></li><li class="cycle "><span class="cnm">Order and Chaos</span><ul><li class="plain"><span class="nm">Order and Chaos</span></li></ul></li><li class="cycle "><span class="cnm">Lunar</span><ul><li class="plain"><span class="nm">The Source</span></li><li class="plain"><span class="nm">All That Remains</span></li><li class="plain"><span class="nm">Up and Over</span></li><li class="plain"><span class="nm">First Contact</span></li><li class="plain"><span class="nm">The Spaces Between</span></li><li class="plain"><span class="nm">Upstalk</span></li></ul></li><li class="cycle "><span class="cnm">Honor and Profit</span><ul><li class="plain"><span class="nm">Honor and Profit</span></li></ul></li><li class="cycle "><span class="cnm">Spin</span><ul><li class="plain"><span class="nm">Double Time</span></li><li class="plain"><span class="nm">Fear and Loathing</span></li><li class="plain"><span class="nm">True Colors</span></li><li class="plain"><span class="nm">Mala Tempora</span></li><li class="plain"><span class="nm">Second Thoughts</span></li><li class="plain"><span class="nm">Opening Moves</span></li></ul></li><li class="cycle "><span class="cnm">Creation and Control</span><ul><li class="plain"><span class="nm">Creation and Control</span></li></ul></li><li class="cycle "><span class="cnm">Genesis</span><ul><li class="plain"><span class="nm">Future Proof</span></li><li class="plain"><span class="nm">Humanity's Shadow</span></li><li class="plain"><span class="nm">A Study in Static</span></li><li class="plain"><span class="nm">Cyber Exodus</span></li><li class="plain"><span class="nm">Trace Amount</span></li><li class="plain"><span class="nm">What Lies Ahead</span></li></ul></li><li class="cycle "><span class="cnm">Draft</span><ul><li class="plain"><span class="nm">Draft</span></li></ul></li><li class="cycle "><span class="cnm">Core Set</span><ul><li class="plain"><span class="nm">Core Set</span></li></ul></li></ul></nav>
+  <div class="main" id="main" tabindex="-1">
   <div class="toolbar">
     <input id="q" type="search" placeholder="영문/한국어/id 검색…">
     <button class="chip active" data-f="all">전체</button>
     <button class="chip" data-f="undecided">미결정만</button>
     <button class="chip" data-f="accepted">승인만</button>
     <button class="chip" data-f="rejected">미승인만</button>
+    <label class="toggle"><input type="checkbox" id="hintOnly"> 힌트 있는 카드만</label>
   </div>
   <div class="stale hidden" id="stale"></div>
   <div class="summary" id="summary"></div>
@@ -124,14 +134,14 @@
   <h2 style="margin:0 0 6px;font-size:16px">accept/magnum_opus_reprint-draft-review.json 내보내기</h2>
   <p style="font-size:13px;color:var(--muted);margin:4px 0">아래 JSON을 <b>accept/magnum_opus_reprint-draft-review.json</b>으로 저장한 뒤:</p>
   <pre id="applyCmds"></pre>
-  <textarea id="out" readonly></textarea>
+  <textarea id="out" readonly aria-label="내보내기 JSON"></textarea>
   <div style="display:flex;gap:8px">
     <button id="download">파일로 저장</button>
     <button id="copy">클립보드 복사</button>
     <button id="closeDlg" style="margin-left:auto">닫기</button>
   </div>
 </dialog>
-<script id="data" type="application/json">{"version": 1, "fingerprint": "75a6cdb4f9df", "generated_at": "2026-11-26 23:01 UTC", "pack": "magnum_opus_reprint", "staged_generated_at": "2026-09-14T16:33:25.936Z", "report_id": "magnum_opus_reprint-draft-1", "entries": [{"id": "border_control", "title_en": "Border Control", "title_ko": "국경 관리", "text_en": "[trash]: End the run. Use this ability only during a run on this server.\n[subroutine] Gain 1[credit] for each piece of ice protecting this server.\n[subroutine] End the run.", "text_ko": "[trash]: 런을 종료한다. 이 능력은 이 서버로의 런을 수행하는 중에만 사용할 수 있다.\n[subroutine] 이 서버를 방어하는 아이스 하나당 1[credit]을 얻는다.\n[subroutine] 런을 종료한다.", "faces": []}, {"id": "crowdfunding", "title_en": "Crowdfunding", "title_ko": "크라우드펀딩", "text_en": "When you install this resource, load 3[credit] onto it. When it is empty, trash it and draw 1 card.\nWhen your turn begins, take 1[credit] from this resource.\nWhen your turn ends, if you made at least 3 successful runs this turn and this card is in your heap, you may install it, ignoring all costs.", "text_ko": "이 리소스를 설치할 때, 여기에 3[credit]을 올려놓는다. 비었을 때, 이 리소스를 폐기하고 카드 1장을 뽑는다.\n당신의 차례가 시작될 때, 이 리소스에서 1[credit]을 가져온다.\n당신의 차례가 끝날 때, 이번 차례에 최소 3번의 런을 성공했고 이 카드가 당신의 힙에 있다면, 모든 비용을 무시하고 이 카드를 설치할 수 있다.", "faces": []}, {"id": "embolus", "title_en": "Embolus", "title_ko": "색전", "text_en": "When your turn begins, you may pay 1[credit] to place 1 power counter on this upgrade.\nWhenever the Runner makes a successful run, remove 1 power counter from this upgrade.\n<strong>Hosted power counter</strong>: End the run. Use this ability only during a run on this server.", "text_ko": "당신의 차례가 시작될 때, 1[credit]을 지불하여 색전에 파워 카운터 1개를 올려놓을 수 있다.\n러너가 런을 성공할 때마다, 색전에서 파워 카운터 1개를 제거한다.\n<strong>호스트된 파워 카운터</strong>: 런을 종료한다. 이 능력은 이 서버로의 런을 수행하는 중에만 사용할 수 있다.", "faces": []}, {"id": "labor_rights", "title_en": "Labor Rights", "title_ko": "노동권", "text_en": "Trash the top 3 cards of your stack. Shuffle 3 cards from your heap into your stack. Draw 1 card. Remove this event from the game instead of trashing it.", "text_ko": "당신의 스택의 맨 위 카드 3장을 폐기한다. 당신의 힙에 있는 카드 3장을 당신의 스택에 섞어 넣는다. 카드 1장을 뽑는다. 이 이벤트를 폐기하는 대신 게임에서 제거한다.", "faces": []}, {"id": "slot_machine", "title_en": "Slot Machine", "title_ko": "슬롯 머신", "text_en": "When the Runner encounters this ice, they put the top card of the stack on the bottom, then you reveal the top 3 cards of the stack.\n[subroutine] The Runner loses 3[credit].\n[subroutine] If you revealed 2 or more cards that share a type when this encounter began, gain 3[credit].\n[subroutine] If you revealed 3 or more cards that share a type when this encounter began, place 3 advancement tokens on an installed card.", "text_ko": "러너가 슬롯 머신과 대치할 때, 러너는 스택의 맨 위 카드를 맨 아래에 놓고, 그 후 당신은 스택의 맨 위 카드 3장을 공개한다.\n[subroutine] 러너는 3[credit]을 잃는다.\n[subroutine] 이 대치가 시작될 때 유형이 같은 카드 2장 이상을 공개했다면, 3[credit]을 얻는다.\n[subroutine] 이 대치가 시작될 때 유형이 같은 카드 3장 이상을 공개했다면, 설치된 카드 1장에 발전 토큰 3개를 올려놓는다.", "faces": []}, {"id": "timely_public_release", "title_en": "Timely Public Release", "title_ko": "시의적절한 공개", "text_en": "When you score this agenda, place 1 agenda counter on it.\n<strong>Hosted agenda counter</strong>: Install 1 piece of ice from HQ or Archives in any position protecting a server, ignoring all costs.", "text_ko": "시의적절한 공개를 득점할 때, 시의적절한 공개에 아젠다 카운터 1개를 올려놓는다.\n<strong>호스트된 아젠다 카운터</strong>: 모든 비용을 무시하고 본부(HQ)나 기록보관소에서 아이스 1개를 서버를 방어하는 아무 위치에나 설치한다.", "faces": []}], "card_hashes": {"border_control": "870e9f6d1d5a", "crowdfunding": "f2551281bc4e", "embolus": "86151a7e6c6a", "labor_rights": "4d66f7dbf880", "slot_machine": "5fefd72dbc4d", "timely_public_release": "5b7e188b7a11"}, "pending_terms": []}</script>
+<script id="data" type="application/json">{"version": 1, "fingerprint": "54409399cff6", "generated_at": "2026-12-03 10:07 UTC", "pack": "magnum_opus_reprint", "staged_generated_at": "2026-09-14T16:33:25.936Z", "report_id": "magnum_opus_reprint-draft-1", "entries": [{"id": "border_control", "title_en": "Border Control", "title_ko": "국경 관리", "text_en": "[trash]: End the run. Use this ability only during a run on this server.\n[subroutine] Gain 1[credit] for each piece of ice protecting this server.\n[subroutine] End the run.", "text_ko": "[trash]: 런을 종료한다. 이 능력은 이 서버로의 런을 수행하는 중에만 사용할 수 있다.\n[subroutine] 이 서버를 방어하는 아이스 하나당 1[credit]을 얻는다.\n[subroutine] 런을 종료한다.", "faces": []}, {"id": "crowdfunding", "title_en": "Crowdfunding", "title_ko": "크라우드펀딩", "text_en": "When you install this resource, load 3[credit] onto it. When it is empty, trash it and draw 1 card.\nWhen your turn begins, take 1[credit] from this resource.\nWhen your turn ends, if you made at least 3 successful runs this turn and this card is in your heap, you may install it, ignoring all costs.", "text_ko": "크라우드펀딩을 설치할 때, 여기에 3[credit]을 올려놓는다. 비었을 때, 크라우드펀딩을 폐기하고 카드 1장을 뽑는다.\n당신의 차례가 시작될 때, 크라우드펀딩에서 1[credit]을 가져온다.\n당신의 차례가 끝날 때, 이번 차례에 최소 3번의 런을 성공했고 이 카드가 당신의 힙에 있다면, 모든 비용을 무시하고 이 카드를 설치할 수 있다.", "faces": []}, {"id": "embolus", "title_en": "Embolus", "title_ko": "색전", "text_en": "When your turn begins, you may pay 1[credit] to place 1 power counter on this upgrade.\nWhenever the Runner makes a successful run, remove 1 power counter from this upgrade.\n<strong>Hosted power counter</strong>: End the run. Use this ability only during a run on this server.", "text_ko": "당신의 차례가 시작될 때, 1[credit]을 지불하여 색전에 파워 카운터 1개를 올려놓을 수 있다.\n러너가 런을 성공할 때마다, 색전에서 파워 카운터 1개를 제거한다.\n<strong>호스트된 파워 카운터</strong>: 런을 종료한다. 이 능력은 이 서버로의 런을 수행하는 중에만 사용할 수 있다.", "faces": []}, {"id": "labor_rights", "title_en": "Labor Rights", "title_ko": "노동권", "text_en": "Trash the top 3 cards of your stack. Shuffle 3 cards from your heap into your stack. Draw 1 card. Remove this event from the game instead of trashing it.", "text_ko": "당신의 스택의 맨 위 카드 3장을 폐기한다. 당신의 힙에 있는 카드 3장을 당신의 스택에 섞어 넣는다. 카드 1장을 뽑는다. 이 이벤트를 폐기하는 대신 게임에서 제거한다.", "faces": []}, {"id": "slot_machine", "title_en": "Slot Machine", "title_ko": "슬롯 머신", "text_en": "When the Runner encounters this ice, they put the top card of the stack on the bottom, then you reveal the top 3 cards of the stack.\n[subroutine] The Runner loses 3[credit].\n[subroutine] If you revealed 2 or more cards that share a type when this encounter began, gain 3[credit].\n[subroutine] If you revealed 3 or more cards that share a type when this encounter began, place 3 advancement tokens on an installed card.", "text_ko": "러너가 슬롯 머신과 대치할 때, 러너는 스택의 맨 위 카드를 맨 아래에 놓고, 그 후 당신은 스택의 맨 위 카드 3장을 공개한다.\n[subroutine] 러너는 3[credit]을 잃는다.\n[subroutine] 이 대치가 시작될 때 유형이 같은 카드 2장 이상을 공개했다면, 3[credit]을 얻는다.\n[subroutine] 이 대치가 시작될 때 유형이 같은 카드 3장 이상을 공개했다면, 설치된 카드 1장에 발전 토큰 3개를 올려놓는다.", "faces": []}, {"id": "timely_public_release", "title_en": "Timely Public Release", "title_ko": "시의적절한 공개", "text_en": "When you score this agenda, place 1 agenda counter on it.\n<strong>Hosted agenda counter</strong>: Install 1 piece of ice from HQ or Archives in any position protecting a server, ignoring all costs.", "text_ko": "시의적절한 공개를 득점할 때, 시의적절한 공개에 아젠다 카운터 1개를 올려놓는다.\n<strong>호스트된 아젠다 카운터</strong>: 모든 비용을 무시하고 본부(HQ)나 기록보관소에서 아이스 1개를 서버를 방어하는 아무 위치에나 설치한다.", "faces": []}], "card_hashes": {"border_control": "870e9f6d1d5a", "crowdfunding": "66d9caa0e5a6", "embolus": "86151a7e6c6a", "labor_rights": "4d66f7dbf880", "slot_machine": "5fefd72dbc4d", "timely_public_release": "5b7e188b7a11"}, "hints": {}, "pending_terms": []}</script>
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("data").textContent);
@@ -166,6 +176,15 @@ save();
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let filter = "all";
+let hintOnly = false;
+// render() rebuilds every card; hand focus back to the control the reviewer was using.
+const refocus = (id, sel) => { const c = document.getElementById("card-" + id); const t = c && c.querySelector(sel); if (t) t.focus(); };
+const hintsOf = (id) => (DATA.hints && DATA.hints[id]) || [];
+const hintHtml = (h) =>
+  `<div class="hint${h.soft ? " soft" : ""}" data-code="${escapeHtml(h.code)}"><b>${escapeHtml(h.label)}</b>${escapeHtml(h.detail)}` +
+  (h.other ? `<details><summary>다른 팩 표현 보기</summary>${h.other.map((o) =>
+    `<div class="other"><div class="idline">${escapeHtml(o.pack)}</div><div class="title">${escapeHtml(o.title)}</div><div class="text">${escapeHtml(o.text)}</div></div>`).join("")}</details>` : "") +
+  `</div>`;
 const decided = (id) => state[id] && state[id].decision === "accept" ? "accept" : state[id] && state[id].decision === "reject" ? "reject" : "undecided";
 function visible() {
   const q = $("#q").value.trim().toLowerCase();
@@ -173,6 +192,7 @@ function visible() {
     if (filter === "accepted" && decided(e.id) !== "accept") return false;
     if (filter === "rejected" && decided(e.id) !== "reject") return false;
     if (filter === "undecided" && decided(e.id) !== "undecided") return false;
+    if (hintOnly && hintsOf(e.id).length === 0) return false;
     if (!q) return true;
     return (e.title_en + " " + e.title_ko + " " + e.id + " " + e.text_en + " " + e.text_ko).toLowerCase().includes(q);
   });
@@ -207,6 +227,7 @@ function render() {
          <div class="col"><h3>초벌 (한국어)${st.title !== undefined || st.text !== undefined ? " · 수정됨" : ""}</h3>
            <div class="title">${escapeHtml(tKo)}</div><div class="text">${escapeHtml(xKo)}</div>${faces}</div>
        </div>
+       ${hintsOf(e.id).length ? `<div class="hints">${hintsOf(e.id).map(hintHtml).join("")}</div>` : ""}
        ${stale[e.id] ? `<div class="stalebox"><b>낡은 결정</b> — Draft가 바뀌어 이 결정은 내보내지 않습니다. 예전 결정: ${stale[e.id].decision === "accept" ? "승인" : "미승인"}<div class="title">${escapeHtml(stale[e.id].title !== undefined ? stale[e.id].title : "(수정 없음)")}</div><div class="text">${escapeHtml(stale[e.id].text !== undefined ? stale[e.id].text : "")}</div></div>` : ""}
        <div class="idline">${escapeHtml(e.id)}</div>
        <div class="actions">
@@ -214,8 +235,8 @@ function render() {
          <button class="no${dec === "reject" ? " on" : ""}">미승인</button>
          <button class="editbtn edit">수정</button>
        </div>`;
-    d.querySelector(".yes").onclick = () => { state[e.id] = { ...st, decision: "accept" }; save(); render(); };
-    d.querySelector(".no").onclick = () => { state[e.id] = { ...st, decision: "reject" }; save(); render(); };
+    d.querySelector(".yes").onclick = () => { state[e.id] = { ...st, decision: "accept" }; save(); render(); refocus(e.id, ".yes"); };
+    d.querySelector(".no").onclick = () => { state[e.id] = { ...st, decision: "reject" }; save(); render(); refocus(e.id, ".no"); };
     d.querySelector(".edit").onclick = () => {
       const existing = d.querySelector(".editwrap");
       if (existing) { existing.remove(); return; }
@@ -238,7 +259,7 @@ function render() {
         const next = { ...st, decision: "accept" };
         next.title = parts[0].replace(/\n$/, "");
         next.text = parts.slice(1).join("\n---\n").replace(/^\n/, "");
-        state[e.id] = next; save(); render();
+        state[e.id] = next; save(); render(); refocus(e.id, ".editbtn");
       };
       cancel.onclick = () => wrap.remove();
       btns.append(ok, cancel);
@@ -250,7 +271,8 @@ function render() {
   list.appendChild(frag);
   const acc = DATA.entries.filter((e) => decided(e.id) === "accept").length;
   const rej = DATA.entries.filter((e) => decided(e.id) === "reject").length;
-  $("#summary").innerHTML = `<span>총 <b>${DATA.entries.length}</b>장</span><span>승인 <b>${acc}</b></span><span>미승인 <b>${rej}</b></span><span>미결정 <b>${DATA.entries.length - acc - rej}</b></span><span>표시 중 <b>${rows.length}</b>장</span>`;
+  const hintCards = DATA.entries.filter((e) => hintsOf(e.id).length > 0).length;
+  $("#summary").innerHTML = `<span>총 <b>${DATA.entries.length}</b>장</span><span>승인 <b>${acc}</b></span><span>미승인 <b>${rej}</b></span><span>미결정 <b>${DATA.entries.length - acc - rej}</b></span><span>힌트 있는 카드 <b>${hintCards}</b>장</span><span>표시 중 <b>${rows.length}</b>장</span>`;
   const staleIds = Object.keys(stale);
   const staleEl = $("#stale");
   staleEl.classList.toggle("hidden", staleIds.length === 0);
@@ -268,6 +290,7 @@ document.querySelectorAll(".chip").forEach((b) => b.onclick = () => {
   render();
 });
 $("#q").addEventListener("input", render);
+$("#hintOnly").addEventListener("change", (ev) => { hintOnly = ev.target.checked; render(); });
 $("#batchAccept").onclick = () => { for (const e of visible()) state[e.id] = { ...(state[e.id] || {}), decision: "accept" }; save(); render(); };
 $("#batchReject").onclick = () => { for (const e of visible()) state[e.id] = { ...(state[e.id] || {}), decision: "reject" }; save(); render(); };
 // Clearing Stale Decisions is explicit and confirmed; current decisions are untouched.
